@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="egovframework.hoprestaurant.mapper.PublicHolidayMapper">
+
+	<!-- ========================= 달력 표시용: yyyy-mm-dd 리스트 parameter: ym (YYYY-MM) 
+		========================= -->
+	<select id="selectPublicHolidayYmdListByMonth"
+		parameterType="string" resultType="string">
+    <![CDATA[
+    SELECT TO_CHAR(TRUNC(HOLI_DATE), 'YYYY-MM-DD') AS ymd
+    FROM ADMIN.TB_PUBLIC_HOLIDAY
+    WHERE USE_YN = 'Y'
+      AND TO_CHAR(HOLI_DATE, 'YYYY-MM') = #{ym, jdbcType=VARCHAR}
+    ORDER BY HOLI_DATE ASC
+    ]]>
+	</select>
+
+	<!-- ========================= 월별 공휴일 상세 ========================= -->
+	<select id="selectPublicHolidayListByMonth"
+		parameterType="string" resultType="PublicHolidayVO">
+    <![CDATA[
+    SELECT
+      HOLI_ID        AS holiId,
+      HOLI_DATE    AS holiDate,
+      HOLI_NAME      AS holiName,
+      IS_FIXED_YN    AS isFixedYn,
+      USE_YN         AS useYn,
+      REG_ID         AS regId,
+      REG_DT         AS regDt
+    FROM ADMIN.TB_PUBLIC_HOLIDAY
+    WHERE USE_YN = 'Y'
+      AND TO_CHAR(HOLI_DATE, 'YYYY-MM') = #{ym, jdbcType=VARCHAR}
+    ORDER BY HOLI_DATE ASC
+    ]]>
+	</select>
+
+	<!-- ========================= 연도별 고정 공휴일 (IS_FIXED_YN='Y' → 매년 반복) ========================= -->
+	<select id="selectFixedPublicHolidayList" parameterType="string"
+		resultType="PublicHolidayVO">
+    <![CDATA[
+    SELECT
+      HOLI_ID        AS holiId,
+      TRUNC(HOLI_DATE) AS holiDate,
+      HOLI_NAME      AS holiName,
+      IS_FIXED_YN    AS isFixedYn,
+      USE_YN         AS useYn,
+      REG_ID         AS regId,
+      REG_DT         AS regDt
+    FROM ADMIN.TB_PUBLIC_HOLIDAY
+    WHERE USE_YN = 'Y'
+      AND IS_FIXED_YN = 'Y'
+      AND TO_CHAR(HOLI_DATE, 'YYYY') = #{year, jdbcType=VARCHAR}
+    ORDER BY HOLI_DATE ASC
+    ]]>
+	</select>
+
+	<select id="selectPublicHolidayListByYear" parameterType="int"
+		resultType="PublicHolidayVO">
+	  <![CDATA[
+	  SELECT
+	    HOLI_ID     AS holiId,
+	    TRUNC(HOLI_DATE) AS holiDate,   -- ✅ DATE로 내려보내기
+	    HOLI_NAME   AS holiName,
+	    IS_FIXED_YN AS isFixedYn,
+	    USE_YN      AS useYn,
+	    REG_ID      AS regId,
+	    REG_DT      AS regDt
+	  FROM ADMIN.TB_PUBLIC_HOLIDAY
+	  WHERE USE_YN = 'Y'
+	    AND TO_CHAR(HOLI_DATE, 'YYYY') = TO_CHAR(#{year})
+	  ORDER BY HOLI_DATE ASC
+	  ]]>
+	</select>
+
+	<insert id="insertPublicHoliday" parameterType="map">
+		INSERT INTO
+		ADMIN.TB_PUBLIC_HOLIDAY (
+		HOLI_ID, HOLI_DATE, HOLI_NAME, IS_FIXED_YN,
+		USE_YN, REG_ID, REG_DT
+		) VALUES (
+		ADMIN.SEQ_TB_PUBLIC_HOLIDAY.NEXTVAL,
+		TO_DATE(#{holiDate}, 'YYYY-MM-DD'),
+		#{holiName},
+		#{isFixedYn},
+		'Y',
+		#{adminId},
+		CURRENT_DATE
+		)
+	</insert>
+
+	<update id="toggleUseYn" parameterType="long">
+		UPDATE
+		ADMIN.TB_PUBLIC_HOLIDAY
+		SET USE_YN = CASE WHEN USE_YN='Y' THEN 'N' ELSE
+		'Y' END
+		WHERE HOLI_ID = #{holiId}
+	</update>
+
+	<select id="existsByYmd" parameterType="string"
+		resultType="string">
+		SELECT 'Y'
+		FROM ADMIN.TB_PUBLIC_HOLIDAY
+		WHERE
+		TRUNC(HOLI_DATE) = TO_DATE(#{holiDate}, 'YYYY-MM-DD')
+		AND ROWNUM = 1
+	</select>
+
+	<!-- 기준 연도에서 고정 공휴일만 조회 (내년 생성용) -->
+	<select id="selectFixedPublicHolidayListByYear"
+		parameterType="map" resultType="PublicHolidayVO">
+	  <![CDATA[
+	  SELECT
+	    HOLI_ID        AS holiId,
+	    TRUNC(HOLI_DATE) AS holiDate,
+	    HOLI_NAME      AS holiName,
+	    IS_FIXED_YN    AS isFixedYn,
+	    USE_YN         AS useYn,
+	    REG_ID         AS regId,
+	    REG_DT         AS regDt
+	  FROM ADMIN.TB_PUBLIC_HOLIDAY
+	  WHERE USE_YN = 'Y'
+	    AND IS_FIXED_YN = 'Y'
+	    AND TO_CHAR(HOLI_DATE, 'YYYY') = TO_CHAR(#{year})
+	  ORDER BY HOLI_DATE ASC
+	  ]]>
+	</select>
+
+	<select id="countByYmd" parameterType="string" resultType="int">
+		SELECT COUNT(*)
+		FROM ADMIN.TB_PUBLIC_HOLIDAY
+		WHERE TRUNC(HOLI_DATE) =
+		TRUNC(TO_DATE(#{value}, 'YYYYMMDD'))
+	</select>
+
+	<select id="selectFixedYnByYmd" parameterType="string"
+		resultType="string">
+		SELECT NVL(MAX(IS_FIXED_YN), 'N')
+		FROM
+		ADMIN.TB_PUBLIC_HOLIDAY
+		WHERE TRUNC(HOLI_DATE) =
+		TRUNC(TO_DATE(#{value}, 'YYYYMMDD'))
+	</select>
+
+	<insert id="insertByYmd" parameterType="PublicHolidayVO">
+		INSERT INTO
+		ADMIN.TB_PUBLIC_HOLIDAY
+		(
+		HOLI_ID, HOLI_DATE, HOLI_NAME, IS_FIXED_YN,
+		USE_YN, REG_ID, REG_DT
+		)
+		VALUES
+		(
+		SEQ_TB_PUBLIC_HOLIDAY.NEXTVAL,
+		TO_DATE(#{holiDateYmd}, 'YYYYMMDD'),
+		#{holiName},
+		#{isFixedYn},
+		#{useYn},
+		#{regId},
+		CURRENT_DATE
+		)
+	</insert>
+
+	<update id="updateByYmd" parameterType="PublicHolidayVO">
+		UPDATE
+		ADMIN.TB_PUBLIC_HOLIDAY
+		SET HOLI_NAME = #{holiName},
+		USE_YN = #{useYn}
+		WHERE TRUNC(HOLI_DATE) = TRUNC(TO_DATE(#{holiDateYmd}, 'YYYYMMDD'))
+		AND IS_FIXED_YN = 'N'
+	</update>
+</mapper>

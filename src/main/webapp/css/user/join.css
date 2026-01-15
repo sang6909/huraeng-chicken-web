@@ -1,0 +1,563 @@
+@charset "UTF-8";
+
+/* =========================================================
+   JOIN.CSS (회원가입 / 가입완료 / 이메일인증결과)
+   - 적용 범위: .page-join 페이지에서만
+   - 목표:
+     1) join 폼 레이아웃 안정화(폭 줄어듦/깨짐 방지)
+     2) small(안내문구) vs form-msg(검증메시지) 스타일 분리
+     3) 모바일/헤더 높이 고려한 중앙 정렬
+   ========================================================= */
+
+
+/* =========================================================
+   0) 페이지 스코프 / 기본값
+   ========================================================= */
+.page-join{
+  background-color: #f5f6f7;
+  color: #333;
+}
+
+/* join-wrap 내부에서만 box-sizing 통일 */
+.page-join .join-wrap,
+.page-join .join-wrap *{
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   1) 레이아웃: 컨텐츠 중앙 정렬 + 헤더 높이 고려
+   - .hr-content가 페이지 바디 역할을 한다는 가정
+   - min-height로 화면 중앙 정렬 안정화
+   ========================================================= */
+.page-join .hr-content{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* =========================================================
+   2) 카드 컨테이너: join-wrap
+   - width를 고정하지 말고 min()로 반응형 대응
+   - margin은 hr-content가 담당하므로 0으로 둠
+   ========================================================= */
+.page-join .join-wrap{
+  width: min(420px, 100%);
+  margin: 0;
+  padding: 30px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.10);
+}
+
+.page-join .join-wrap h2{
+  margin: 0 0 20px;
+  text-align: center;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   3) 폼 기본: label / input / focus
+   ========================================================= */
+.page-join .join-form label{
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.page-join .join-form input{
+  width: 100%;
+  min-width: 0;            /* flex/grid 상황에서 input 찌그러짐 방지 */
+  padding: 10px 12px;
+  margin-top: 6px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.page-join .join-form input:focus{
+  outline: 2px solid rgba(255,0,0,.18);
+  border-color: rgba(255,0,0,.35);
+}
+
+
+/* =========================================================
+   4) 안내문구(small) vs 검증메시지(.form-msg) 분리
+   - 핵심:
+     small 전체에 스타일을 주면, 검증 메시지 small도 같이 먹어서
+     예상치 못한 레이아웃/폭 변화가 생길 수 있음.
+   - 해결:
+     안내 문구는 small:not(.form-msg)
+     검증 메시지는 .form-msg로만 제어
+   ========================================================= */
+
+/* 안내 문구용 small (예: "가입 후 이메일 인증이 필요합니다.") */
+.page-join .join-form small:not(.form-msg){
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #777;
+}
+
+/* 검증 메시지 전용 */
+.page-join .join-form .form-msg{
+  display: inline-block;   /* block처럼 내려가면서도 레이아웃 간섭 최소 */
+  width: 100%;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* 메시지 색상 */
+.page-join .form-msg.ok{  color: #0a7a2a; }
+.page-join .form-msg.bad{ color: #d00; }
+
+
+/* =========================================================
+   5) 버튼: 가입하기
+   ========================================================= */
+.page-join .join-btn{
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  background: linear-gradient(90deg, #ff3b3b, #e60000);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-join .join-btn:hover{ filter: brightness(.98); }
+
+.page-join #joinSubmit:disabled{
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   6) 서버 에러 메시지 박스
+   ========================================================= */
+.page-join .error-msg{
+  margin: 0 0 12px;
+  padding: 10px;
+  background: #ffecec;
+  border: 1px solid #f5c2c2;
+  color: #d00;
+  font-size: 13px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+
+/* =========================================================
+   7) 인증메일 재발송 박스
+   ========================================================= */
+.page-join .resend-box{
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.page-join .btn-resend{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.page-join .btn-resend:hover{ background: #f5f5f5; }
+.page-join .btn-resend:disabled{ opacity: .6; cursor: not-allowed; }
+
+.page-join .resend-hint{
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #666;
+}
+
+
+/* =========================================================
+   8) 반응형: 모바일 보완
+   ========================================================= */
+@media (max-width: 640px){
+  .page-join .join-wrap{
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+}
+
+
+/* =========================================================
+   9) 가입 완료 페이지 (join-complete)
+   - join 페이지와 별개 화면으로 사용 가능
+   ========================================================= */
+.join-complete{
+  min-height: calc(100vh - var(--header-h, 80px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+}
+
+.join-complete__box{
+  width: 100%;
+  max-width: 520px;
+  padding: 48px 40px;
+  background: #fff;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+}
+
+.join-complete__title{
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.join-complete__desc{
+  font-size: 15px;
+  line-height: 1.6;
+  color: #555;
+  margin-bottom: 28px;
+}
+
+.join-complete__email{
+  color: #e53935;
+  font-weight: 700;
+}
+
+/* 메시지 */
+.join-complete__msg{
+  display: none;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.join-complete__msg--ok{  color: #2e7d32; }
+.join-complete__msg--err{ color: #c62828; }
+
+/* 버튼 영역 */
+.join-complete__actions{
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 버튼 (전용) */
+.join-complete__btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .2s ease;
+}
+
+/* 재발송 버튼 */
+.join-complete__btn--resend{
+  background: #fff;
+  color: #e53935;
+  border: 1px solid #e53935;
+}
+
+.join-complete__btn--resend:hover{ background: #fff5f5; }
+
+/* 로그인 버튼 */
+.join-complete__btn--login{
+  background: #e53935;
+  color: #fff;
+  border: none;
+}
+
+.join-complete__btn--login:hover{ background: #d32f2f; }
+
+
+/* =========================================================
+   10) 이메일 인증 결과 페이지 (verify-result)
+   ========================================================= */
+.verify-result{
+  min-height: calc(100vh - var(--header-h, 80px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  padding: 24px;
+}
+
+.verify-result__box{
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 44px 40px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+}
+
+/* 상태 배지 */
+.verify-result__badge{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.verify-result__badge--ok{
+  color: #1b5e20;
+  background: #e8f5e9;
+  border: 1px solid rgba(27,94,32,.15);
+}
+
+.verify-result__badge--err{
+  color: #b71c1c;
+  background: #ffebee;
+  border: 1px solid rgba(183,28,28,.15);
+}
+
+.verify-result__title{
+  font-size: 24px;
+  font-weight: 900;
+  margin: 8px 0 10px;
+  letter-spacing: -0.2px;
+}
+
+.verify-result__desc{
+  font-size: 15px;
+  line-height: 1.7;
+  color: #555;
+  margin: 0 0 26px;
+}
+
+/* 버튼 영역 */
+.verify-result__actions{
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* 버튼 (전용) */
+.verify-result__btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.verify-result__btn--primary{
+  background: #e53935;
+  color: #fff;
+  border: none;
+}
+
+.verify-result__btn--primary:hover{ background: #d32f2f; }
+
+.verify-result__btn--ghost{
+  background: #fff;
+  color: #333;
+  border: 1px solid #ddd;
+}
+
+.verify-result__btn--ghost:hover{ background: #f5f5f5; }
+
+/* =========================================================
+   11) JOIN AGREE (약관 동의) - accordian + 실무형 활성화 UX
+   ========================================================= */
+
+/* 외곽 박스 */
+.page-join .agree-list{
+  margin-top: 14px;
+  padding: 14px 14px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+/* 약관 섹션(각 항목) */
+.page-join .agree-row{
+  padding: 10px 0;
+}
+
+/* ✅ 구분선: 잘린 느낌 방지(안쪽으로) */
+.page-join .agree-row + .agree-row{
+  margin-top: 10px;
+  padding-top: 14px;
+  position: relative;
+}
+.page-join .agree-row + .agree-row:before{
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 0;
+  border-top: 1px dashed #e0e0e0;
+}
+
+/* 상단: 체크 + 토글 버튼 */
+.page-join .agree-row__top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* 체크 라벨 */
+.page-join .agree-item{
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 체크박스 */
+.page-join .agree-item input[type="checkbox"]{
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+}
+
+/* disabled 상태 안내(문구 톤) */
+.page-join .agree-hint{
+  margin-top: 8px;
+  font-size: 12px;
+  color: #777;
+}
+
+/* 토글 버튼 */
+.page-join .agree-toggle{
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+.page-join .agree-toggle:hover{ background: #f5f5f5; }
+
+/* 내용 박스 */
+.page-join .agree-box{
+  margin-top: 10px;
+  border: 1px solid #eee;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* 내용 내부 */
+.page-join .agree-box__inner{
+  padding: 14px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #444;
+}
+
+/* 제목들 */
+.page-join .agree-box__inner h4{
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.page-join .agree-box__inner h5{
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.page-join .agree-box__inner ul,
+.page-join .agree-box__inner ol{
+  margin: 6px 0 10px 18px;
+}
+.page-join .agree-box__inner p{
+  margin: 6px 0 10px;
+}
+
+/* ✅ 스크롤 컨테이너(내용이 길 때) */
+.page-join .agree-scroll{
+  max-height: 220px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+/* 스크롤 안내 바 */
+.page-join .agree-scrollbar-hint{
+  margin-top: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+/* 하단 링크(메인/로그인) */
+.page-join .agree-foot{
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.page-join .agree-back{
+  font-size: 13px;
+  color: #555;
+  text-decoration: none;
+}
+.page-join .agree-back:hover{
+  text-decoration: underline;
+}
+
+/* 모바일: 토글 버튼을 아래로 */
+@media (max-width: 480px){
+  .page-join .agree-row__top{
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .page-join .agree-toggle{
+    width: 100%;
+  }
+}
+
+
+/* 모바일 보완 */
+@media (max-width: 480px){
+  .verify-result__box{
+    padding: 34px 20px;
+    border-radius: 12px;
+  }
+  .verify-result__title{ font-size: 20px; }
+  .verify-result__desc{ font-size: 14px; }
+  .verify-result__btn{ width: 100%; }
+}

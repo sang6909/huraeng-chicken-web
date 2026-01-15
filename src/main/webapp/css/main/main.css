@@ -1,0 +1,858 @@
+@charset "UTF-8";
+
+/* ==================================================
+   MAIN ONLY (fullpage)
+   - 서브에 영향 안가게 body.hr-body--main 아래로만 제한
+================================================== */
+
+/* --------------------------------------------------
+   0) Base + Variables
+-------------------------------------------------- */
+body.hr-body--main{
+  margin: 0;
+  background: #f7f7f8;
+  color: #111;
+
+  /* 메인 전용 변수(전역 :root 대신 body에 둠) */
+  --max: 1200px;
+  --pad: 24px;
+
+  --bg: #0b0b0f;
+  --text: #f5f5f7;
+  --muted: rgba(245,245,247,.72);
+
+  --card: rgba(255,255,255,.08);
+  --line: rgba(255,255,255,.12);
+  --btn:  rgba(255,255,255,.14);
+
+  /* ✅ Overlay presets (동네 호프집 톤) */
+  --ov-warm-1: rgba(255, 248, 235, .52);  /* 상단 더 밝게 */
+  --ov-warm-2: rgba(255, 248, 235, .38);  /* 하단 조금 덜 */
+  --ov-hero-1: rgba(0,0,0,.55);        /* hero 상단 */
+  --ov-hero-2: rgba(0,0,0,.35);        /* hero 하단 */
+  --txt-shadow: 0 2px 10px rgba(0,0,0,.28);
+
+  --story-kicker: #3a2f25;
+  --story-title:  #1f1b16;
+  --story-text:   #3f3831;
+}
+
+/* --------------------------------------------------
+   1) Fullpage Section Layout
+-------------------------------------------------- */
+body.hr-body--main .section{
+  display: flex;
+  align-items: center;
+  padding: 72px var(--pad);
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  background-color: #f7f4ef;
+  /* header fixed 공간만큼 밀기 */
+  padding-top: calc(var(--header-h) + 20px);
+}
+
+/* fullpage 플러그인 섹션 */
+body.hr-body--main .fp-section{
+  box-sizing: border-box;
+}
+
+/* wrap: 중앙 폭만 담당 */
+body.hr-body--main .wrap{
+  width: min(var(--max), 100%);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* --------------------------------------------------
+   2) Background / Overlay
+-------------------------------------------------- */
+body.hr-body--main .bg{
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(1.05);
+  transform: scale(1.03);
+}
+
+/* ✅ 공통 overlay: 밝은 웜톤 (동네 호프집 기본 분위기) */
+body.hr-body--main .overlay{
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    var(--ov-warm-1),
+    var(--ov-warm-2)
+  );
+  transition: background .35s ease;
+}
+
+/* 기본 텍스트는 사진 위에서 읽히게 그림자(섹션별로 끄기도 함) */
+body.hr-body--main .kicker,
+body.hr-body--main .h1,
+body.hr-body--main .h2,
+body.hr-body--main .p{
+  text-shadow: var(--txt-shadow);
+}
+
+/* --------------------------------------------------
+   3) Typography
+-------------------------------------------------- */
+body.hr-body--main .kicker{
+  color: #6e6e6e;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+body.hr-body--main .h1{
+  font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 1.08;
+  margin: 10px 0 12px;
+}
+body.hr-body--main .h2{
+  font-size: clamp(26px, 3.2vw, 40px);
+  line-height: 1.15;
+  margin: 0 0 14px;
+  color: #2b2b2b;
+}
+body.hr-body--main .p{
+  color: #555;
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 52ch;
+}
+
+/* --------------------------------------------------
+   4) Buttons
+-------------------------------------------------- */
+body.hr-body--main .btns{
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+body.hr-body--main .btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--btn);
+  backdrop-filter: blur(6px);
+  transition: transform .15s ease;
+}
+body.hr-body--main .btn.primary{
+  background: rgba(255,255,255,.92);
+  color: #111;
+  border-color: transparent;
+}
+body.hr-body--main .btn:hover{
+  transform: translateY(-1px);
+}
+body.hr-body--main .btns .btn:not(.primary){
+  background: rgba(255,255,255,.92);
+  border: 1px solid rgba(0,0,0,.08);
+  color: #111;
+  box-shadow:
+    0 1px 2px rgba(0,0,0,.04),
+    0 8px 18px rgba(0,0,0,.06);
+}
+/* hover/active */
+body.hr-body--main .btns .btn:not(.primary):hover{
+  background: rgba(255,255,255,.98);
+  border-color: rgba(0,0,0,.14);
+  transform: translateY(-1px);
+}
+body.hr-body--main .btns .btn:not(.primary):active{
+  transform: translateY(0);
+}
+/* --------------------------------------------------
+   5) Common Card / Grid / Split
+-------------------------------------------------- */
+body.hr-body--main .grid{
+  display: grid;
+  gap: 14px;
+}
+body.hr-body--main .grid.cards{
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+body.hr-body--main .card{
+  background: rgba(255,255,255,.92);
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.08);
+  border: 1px solid rgba(0,0,0,.06);
+}
+
+/* ✅ 전역으로 새던 card::before를 메인 범위로 고정 */
+body.hr-body--main .section[data-anchor="story"] .card:nth-child(1)::before{ content:"🍳"; }
+body.hr-body--main .section[data-anchor="story"] .card:nth-child(2)::before{ content:"🍯"; }
+body.hr-body--main .section[data-anchor="story"] .card:nth-child(3)::before{ content:"🍺"; }
+body.hr-body--main .section[data-anchor="story"] .card:nth-child(4)::before{ content:"👥"; }
+
+body.hr-body--main .card::before{
+  display: block;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+body.hr-body--main .section[data-anchor="story"] .grid.cards{
+  align-items: stretch;
+}
+body.hr-body--main .section[data-anchor="story"] .card{
+  min-height: 120px;
+}
+
+body.hr-body--main .card .t{
+  font-weight: 800;
+  font-size: 15px;
+  color: #1f1b16;
+  margin-bottom: 6px;
+}
+body.hr-body--main .card .d{
+  font-size: 13px;
+  color: #4b4238;
+  line-height: 1.5;
+}
+body.hr-body--main .price{
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+body.hr-body--main .split{
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 20px;
+  align-items: center;
+}
+
+body.hr-body--main .thumb{
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.06);
+}
+body.hr-body--main .thumb img{
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  display: block;
+}
+body.hr-body--main .sig-link{
+  flex: 0 0 260px;
+  max-width: 260px;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* --------------------------------------------------
+   6) Badge (Common)
+-------------------------------------------------- */
+body.hr-body--main .badgeRow{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+body.hr-body--main .badge{
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.08);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ==================================================
+   6.5) STORY 섹션 전용 (밝게 + 글씨 안 묻히게)
+================================================== */
+/* 섹션2(스토리) : 밝은 톤 유지하되, 텍스트는 또렷하게 */
+body.hr-body--main .section[data-anchor="story"] .kicker{
+  color: var(--story-kicker);
+  text-shadow: none;
+}
+body.hr-body--main .section[data-anchor="story"] .h2{
+  color: var(--story-title);
+  text-shadow: none;
+}
+body.hr-body--main .section[data-anchor="story"] .p{
+  color: var(--story-text);
+  text-shadow: none;
+  opacity: .98;
+}
+
+/* ✅ 텍스트 백플레이트: “밝은데 안 보임” 해결 */
+body.hr-body--main .section[data-anchor="story"] .wrap::before{
+  content:"";
+  position:absolute;
+  left:-14px;
+  right:-14px;
+  top:-10px;
+  height: 168px; /* kicker~문구 영역 덮는 높이 */
+  background: rgba(255,255,255,.55);
+  border: 1px solid rgba(0,0,0,.06);
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 0;
+}
+body.hr-body--main .section[data-anchor="story"] .wrap > *{
+  position: relative;
+  z-index: 1;
+}
+
+/* story 카드 hover 살짝만 */
+body.hr-body--main .section[data-anchor="story"] .card:hover{
+  transform: translateY(-2px);
+  transition: .2s ease;
+}
+
+/* ==================================================
+   7) SIGNATURE (메인 섹션 전용)
+================================================== */
+
+/* SIGNATURE 헤더(타이틀 왼쪽 / 버튼 오른쪽) */
+body.hr-body--main .sig-head{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+body.hr-body--main .sig-head .h2{
+  margin: 0;
+}
+
+/* '전체 메뉴 바로가기' 버튼 */
+body.hr-body--main .sig-head__link{
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.08);
+  background: rgba(255,255,255,.75);
+  backdrop-filter: blur(6px);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: #111 !important;
+}
+body.hr-body--main .sig-head__link:hover{
+  border-color: rgba(0,0,0,.16);
+  background: rgba(255,255,255,.9);
+  color: #111 !important;
+}
+
+/* SIGNATURE 카드 슬라이더 */
+body.hr-body--main .s-signature .sig-grid{
+  margin-top: 12px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px;
+  cursor: pointer;
+
+  align-items: flex-start;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 비어있을 때 */
+body.hr-body--main .sig-empty{
+  padding: 18px;
+  border: 1px dashed rgba(255,255,255,.22);
+  border-radius: 14px;
+  background: rgba(255,255,255,.06);
+  text-align: center;
+}
+body.hr-body--main .sig-empty__title{ font-weight: 800; }
+body.hr-body--main .sig-empty__desc{ opacity: .8; margin-top: 6px; }
+
+/* 카드 */
+body.hr-body--main .sig-card{
+  scroll-snap-align: start;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,.08);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.08);
+  transform: translateZ(0);
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  color: #111;
+}
+body.hr-body--main .sig-card:hover{
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,.22);
+  background: rgba(255,255,255,.08);
+}
+
+/* 썸네일 */
+body.hr-body--main .sig-thumb{
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: rgba(0,0,0,.25);
+  overflow: hidden;
+  border-radius: 16px;
+}
+body.hr-body--main .sig-thumb__img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(1.06) contrast(1.02);
+  transition: transform .25s ease;
+}
+body.hr-body--main .sig-card:hover .sig-thumb__img{
+  transform: scale(1.04);
+}
+
+/* 추천 배지 */
+body.hr-body--main .sig-badge{
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #FFD36A, #FFB703);
+  border: none;
+  box-shadow: 0 4px 10px rgba(0,0,0,.25);
+  color: #111;
+}
+
+/* SOLD OUT */
+body.hr-body--main .sig-soldout{
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: rgba(255, 65, 54, .75);
+  border: 1px solid rgba(255,255,255,.18);
+}
+
+/* 본문 */
+body.hr-body--main .sig-body{ padding: 12px; }
+body.hr-body--main .sig-top{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+body.hr-body--main .sig-name{
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.2;
+}
+body.hr-body--main .sig-price{
+  font-weight: 900;
+  font-size: 16px;
+  opacity: .95;
+  white-space: nowrap;
+}
+body.hr-body--main .sig-desc{
+  margin-top: 8px;
+  opacity: .85;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 40px;
+}
+/* SIGNATURE 화살표 네비 */
+.s-signature .sig-wrap{
+  position: relative;
+}
+
+/* 기본은 숨김(PC는 스와이프 필요 없음) */
+.s-signature .sig-nav{
+  display: none;
+}
+/* ==================================================
+   8) HERO (첫 섹션만 어둡게)
+================================================== */
+body.hr-body--main .section.is-hero{
+  background: #0b0b0f;
+  color: #fff;
+}
+
+/* ✅ hero만 다크 오버레이로 (가독성/임팩트) */
+body.hr-body--main .section.is-hero .overlay{
+  background: linear-gradient(
+    rgba(45, 28, 15, .62),
+    rgba(45, 28, 15, .38)
+  );
+}
+
+/* hero 텍스트는 더 또렷하게 */
+body.hr-body--main .section.is-hero .kicker,
+body.hr-body--main .section.is-hero .h1,
+body.hr-body--main .section.is-hero .p{
+  text-shadow: 0 3px 14px rgba(0,0,0,.45);
+  color:#fff;
+}
+
+/* =========================
+   Quick Menu (우측 고정)
+   ========================= */
+body.hr-body--main .hr-quick{
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9999;
+
+  width: 168px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.86);
+  border: 1px solid rgba(0,0,0,.08);
+  box-shadow: 0 12px 28px rgba(0,0,0,.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* 히어로에선 살짝 은은하게 */
+body.hr-body--main .hr-quick.is-on-hero{
+  opacity: .78;
+}
+
+body.hr-body--main .hr-quick__toggle{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+body.hr-body--main .hr-quick__dot{
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.7);
+  flex: 0 0 auto;
+}
+body.hr-body--main .hr-quick__toggleText{
+  font-size: 13px;
+  font-weight: 800;
+  color: #1f1b16;
+}
+
+body.hr-body--main .hr-quick__list{
+  padding: 8px 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+body.hr-body--main .hr-quick__item{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: #2a241e;
+  background: rgba(0,0,0,.04);
+  border: 1px solid rgba(0,0,0,.06);
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+
+body.hr-body--main .hr-quick__bullet{
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.22);
+  flex: 0 0 auto;
+}
+body.hr-body--main .hr-quick__label{
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* active */
+body.hr-body--main .hr-quick__item.is-active{
+  background: rgba(255, 120, 40, .16);              /* 후랭크 오렌지톤 */
+  border-color: rgba(255, 120, 40, .32);
+  transform: translateX(-1px);
+}
+body.hr-body--main .hr-quick__item.is-active .hr-quick__bullet{
+  background: rgba(255, 120, 40, .95);
+}
+body.hr-body--main .hr-quick__item.is-active .hr-quick__label{
+  color: #1f1b16;
+}
+
+/* hover */
+body.hr-body--main .hr-quick__item:hover{
+  transform: translateX(-1px);
+  background: rgba(0,0,0,.06);
+  border-color: rgba(0,0,0,.10);
+}
+
+/* collapsed */
+body.hr-body--main .hr-quick.is-collapsed .hr-quick__list{
+  display: none;
+}
+
+/* =========================
+   Top Notice (on Hero overlay)
+========================= */
+
+/* hero 기준점 */
+.section.is-hero{
+  position: relative;
+}
+
+/* 공지바: 레이아웃을 밀지 않고 위에 얹는다 */
+.hr-topNotice--hero{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--header-h, 80px); /* 헤더 높이 */
+  z-index: 5;
+  padding: 0;
+}
+
+/* 공지바 박스 */
+.hr-topNotice__inner{
+  width: min(1200px, 92%);
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  background: rgba(255, 214, 102, .82); /* ✅ 덜 눈부신 웜 옐로우 */
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+
+  color: #2b1d00; /* 완전 검정 대신 브라운 */
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 18px rgba(0,0,0,.10);
+}
+
+/* 링크/일반 */
+.hr-topNotice__link,
+.hr-topNotice__plain{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 배지 */
+.hr-topNotice__badge{
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 900;
+
+  background: rgba(0,0,0,.12);
+  color: #2b1d00;
+}
+
+/* 문구 */
+.hr-topNotice__msg{
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 자세히 */
+.hr-topNotice__cta{
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 900;
+  opacity: .7;
+}
+
+/* 닫기 버튼 */
+.hr-topNotice__close{
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+
+  border: 1px solid rgba(0,0,0,.12);
+  background: rgba(255,255,255,.45);
+
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.hr-topNotice__close:hover{
+  background: rgba(255,255,255,.65);
+}
+
+/* 모바일 */
+@media (max-width: 980px){
+  .hr-topNotice__cta{
+    display: none;
+  }
+  .hr-topNotice__inner{
+    padding: 9px 10px;
+  }
+}
+
+
+/* 모바일: 작게 */
+@media (max-width: 980px){
+  body.hr-body--main .hr-quick{
+    right: 10px;
+    width: 140px;
+    border-radius: 16px;
+  }
+  body.hr-body--main .hr-quick__label{ font-size: 13px; }
+
+  /* 리스트는 기본 숨김 */
+  .hr-quick__list{
+    display: none;
+  }
+
+  /* 접힌 상태 UI */
+  .hr-quick.is-collapsed .hr-quick__list{
+    display: none;
+  }
+
+  /* 토글 버튼은 항상 보이게 */
+  .hr-quick__toggle{
+    padding: 10px 12px;
+  }
+}
+
+
+/* ==================================================
+   9) Responsive (메인 전용)
+================================================== */
+@media (max-width: 980px){
+  body.hr-body--main .grid.cards{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.hr-body--main .split{ grid-template-columns: 1fr; }
+  body.hr-body--main .thumb img{ height: 15rem; }
+
+  /* 태블릿에서 signature 카드 살짝 줄이기 */
+  body.hr-body--main .sig-card{ flex-basis: 240px; }
+
+  /* story 백플레이트 높이 살짝 증가(줄바꿈 대비) */
+  body.hr-body--main .section[data-anchor="story"] .wrap::before{
+    height: 190px;
+  }
+}
+
+/* SIGNATURE 모바일 슬라이더 */
+@media (max-width: 980px){
+  body.hr-body--main .sig-head{
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  body.hr-body--main .s-signature .sig-grid{
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    padding: 2px 0 10px;
+    margin-top: 14px;
+    width: 100%;
+    max-width: 100%;
+    touch-action: pan-x;
+  }
+
+  body.hr-body--main .s-signature .sig-grid::-webkit-scrollbar{ height: 6px; }
+  body.hr-body--main .s-signature .sig-grid::-webkit-scrollbar-thumb{
+    background: rgba(255,255,255,.18);
+    border-radius: 999px;
+  }
+
+  body.hr-body--main .s-signature .sig-card{ flex: 0 0 92%; scroll-snap-align: start;}
+  body.hr-body--main .s-signature .sig-grid::after{ content:""; flex: 0 0 8%; }
+
+  body.hr-body--main .s-signature .sig-thumb{ aspect-ratio: 16 / 9; }
+  body.hr-body--main .s-signature .sig-name{ font-size: 16px; }
+  body.hr-body--main .s-signature .sig-price{ font-size: 14px; }
+
+  body.hr-body--main .s-signature .sig-desc{
+    font-size: 13px;
+    line-height: 1.35;
+    min-height: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  body.hr-body--main .s-signature .sig-empty{
+    flex: 0 0 92%;
+    scroll-snap-align: start;
+  }
+
+  /* 모바일에서 story 텍스트 영역 높이 더 */
+  body.hr-body--main .section[data-anchor="story"] .wrap::before{
+    height: 210px;
+  }
+  body.hr-body--main .sig-head__link{margin-left:0;}
+    /* 화살표 버튼 */
+  .s-signature .sig-nav{
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    z-index: 6;
+
+    background: rgba(0,0,0,.55);
+    box-shadow: 0 10px 20px rgba(0,0,0,.18);
+  }
+  .s-signature .sig-nav--prev{ left: 6px; }
+  .s-signature .sig-nav--next{ right: 6px; }
+
+  /* 화살표 모양 */
+  .s-signature .sig-nav::before{
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid #fff;
+    border-right: 2px solid #fff;
+    transform: rotate(45deg);
+  }
+  .s-signature .sig-nav--prev::before{ transform: rotate(-135deg); }
+
+  /* 버튼이 카드 위를 가릴 수 있으니 카드 리스트 좌우 패딩 */
+  body.hr-body--main .s-signature .sig-grid{
+    padding-left: 46px;
+    padding-right: 46px;
+  }
+}

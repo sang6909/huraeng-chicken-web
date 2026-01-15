@@ -1,0 +1,31 @@
+@charset "UTF-8";
+
+.hr-policy__content {
+  max-width: 820px;
+}
+
+.hr-policy__content {
+  line-height: 1.7;
+}
+
+.hr-policy__content h3 {
+  margin-top: 18px;
+  font-size: 16px;
+}
+
+.hr-policy__content ul {
+  padding-left: 18px;
+}
+
+
+:root{
+  --footer-safe: 140px; /* 고정 푸터/하단바 높이에 맞춰 조절 */
+}
+
+.hr-policy{
+  padding-bottom: var(--footer-safe);
+}
+
+.hr-policy__content{
+  margin-bottom: 40px;
+}

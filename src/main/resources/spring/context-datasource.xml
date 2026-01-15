@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+        http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+	<!-- DataSource -->
+	<bean id="dataSource"
+		class="org.apache.commons.dbcp2.BasicDataSource"
+		destroy-method="close">
+
+		<property name="driverClassName"
+			value="#{globalsProperties['Globals.DriverClassName']}" />
+
+		<property name="url"
+			value="#{globalsProperties['Globals.Url']}" />
+
+		<property name="username"
+			value="#{globalsProperties['Globals.UserName']}" />
+
+		<property name="password"
+			value="#{globalsProperties['Globals.Password']}" />
+
+		<!-- Oracle 연결 검증 -->
+		<property name="validationQuery" value="SELECT 1 FROM DUAL" />
+		<property name="testOnBorrow" value="true" />
+
+		<!-- 커넥션 풀 안정화 -->
+		<property name="maxTotal" value="20" />
+		<property name="maxIdle" value="10" />
+		<property name="minIdle" value="2" />
+
+		<!-- 유휴 커넥션 정리 -->
+		<property name="timeBetweenEvictionRunsMillis" value="60000" />
+		<property name="minEvictableIdleTimeMillis" value="300000" />
+
+	</bean>
+
+</beans>

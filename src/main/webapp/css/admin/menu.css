@@ -1,0 +1,88 @@
+@charset "UTF-8";
+
+.admin-page{ width:min(1100px, 94%); margin: 18px auto; min-height:60rem;}
+.page-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; padding:8px 12px; border:1px solid #ddd; border-radius:10px; background:#fff; cursor:pointer; text-decoration:none; color:#111; }
+.btn.primary{ background:#111; color:#fff; border-color:#111; }
+.btn.xs{ padding:6px 10px; border-radius:9px; font-size:12px; }
+.filter{ display:flex; gap:8px; margin: 14px 0; }
+.filter input, .filter select{ padding:8px 10px; border:1px solid #e5e5e5; border-radius:10px; }
+.tbl{ width:100%; border-collapse:collapse; }
+.tbl th, .tbl td{ padding:12px 10px; border-bottom:1px solid #eee; text-align:left; }
+.chip{ padding:6px 10px; border-radius:999px; border:1px solid #ddd; background:#fafafa; cursor:pointer; }
+.sort{ width:90px; padding:6px 8px; border:1px solid #ddd; border-radius:10px; }
+.empty{ padding:24px 10px; color:#666; text-align:center; }
+.form{ margin-top: 14px; display:flex; flex-direction:column; gap:12px; }
+.form label{ font-weight:700; margin-bottom:6px; }
+.form input, .form select, .form textarea{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid #e5e5e5;
+  border-radius:10px;
+  box-sizing:border-box;
+}
+
+.row{ display:grid; gap:12px; align-items:end; }
+.row-3{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.field{ min-width:0; } /* 그리드에서 줄넘침 방지 */
+
+.actions{ margin-top: 14px; display:flex; justify-content:flex-end; }
+
+/* paging */
+.paging{
+  margin: 18px 0 6px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+.paging a,
+.paging strong{
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  text-decoration:none;
+  color:#111;
+  background:#fff;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.paging a:hover{
+  border-color:#cfcfcf;
+  background:#fafafa;
+}
+
+.paging strong{
+  border-color:#111;
+  background:#111;
+  color:#fff;
+  font-weight:700;
+}
+
+/* first/prev/next/last 이미지형(type=image)일 때도 대충 맞추기 */
+.paging a img{
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+
+/* 비활성 링크(없으면 무시됨) */
+.paging .disabled,
+.paging a.disabled{
+  opacity: .45;
+  pointer-events:none;
+}
+
+.is-readonly{ opacity:.75; background:#f7f7f7; }
+
+@media (max-width: 820px){
+  .row-3{ grid-template-columns: 1fr; }
+}

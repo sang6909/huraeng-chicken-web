@@ -1,0 +1,134 @@
+@charset "UTF-8";
+
+/* =========================
+   Admin Category Page
+   Scope: body.page-adminCategory
+========================= */
+.page-adminCategory .admin-card{
+  border-radius: 18px;
+  padding: 18px;
+  background: rgba(255,255,255,1);
+  border: 1px solid rgba(0,0,0,.08);
+  box-shadow: 0 10px 24px rgba(0,0,0,.06);
+}
+
+.page-adminCategory .admin-card + .admin-card{
+  margin-top: 12px;
+}
+
+/* head spacing (옵션) */
+.page-adminCategory .admin-head{
+  margin-bottom: 12px;
+}
+
+/* form */
+.page-adminCategory .admin-formRow{
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.page-adminCategory .admin-label{
+  width: 110px;
+  font-weight: 900;
+  opacity: .82;
+}
+
+.page-adminCategory .admin-input,
+.page-adminCategory .admin-select{
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,.10);
+  background: #fff;
+  outline: none;
+}
+
+.page-adminCategory .admin-input:focus,
+.page-adminCategory .admin-select:focus{
+  border-color: rgba(0,0,0,.22);
+  box-shadow: 0 0 0 4px rgba(0,0,0,.06);
+}
+
+.page-adminCategory .admin-formActions{
+  display:flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+/* table wrap */
+.page-adminCategory .admin-tableWrap{
+  margin-top: 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(0,0,0,.06);
+  overflow: auto;
+  background: rgba(255,255,255,1);
+}
+
+.page-adminCategory .admin-table{
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px; /* 모바일 스크롤 대비 */
+}
+
+.page-adminCategory .admin-table th,
+.page-adminCategory .admin-table td{
+  padding: 12px;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.page-adminCategory .admin-table th{
+  background: rgba(0,0,0,.03);
+  font-weight: 950;
+}
+
+.page-adminCategory .admin-table tr:hover td{
+  background: rgba(0,0,0,.02);
+}
+
+/* status pill */
+.page-adminCategory .admin-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width: 44px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 950;
+  border: 1px solid rgba(0,0,0,.10);
+  background: rgba(0,0,0,.03);
+}
+
+.page-adminCategory .admin-pill.is-on{
+  background: rgba(0,0,0,.08);
+}
+
+.page-adminCategory .admin-pill.is-off{
+  opacity: .65;
+}
+
+/* row highlight when editing */
+.page-adminCategory tr.is-editing td{
+  background: rgba(255, 204, 0, .12) !important;
+}
+
+/* buttons in table */
+.page-adminCategory .admin-table .btn{
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+button.btn{
+  cursor: pointer;
+}
+/* responsive */
+@media (max-width: 640px){
+  .page-adminCategory .admin-label{ width: 92px; }
+  .page-adminCategory .admin-card{ padding: 16px; }
+}

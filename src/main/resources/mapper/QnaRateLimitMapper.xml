@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="egovframework.hoprestaurant.mapper.QnaRateLimitMapper">
+
+	<!-- 최근 N초 내 작성 횟수 -->
+	<select id="countRecentWrites" resultType="int">
+		SELECT COUNT(1)
+		FROM ADMIN.TB_QNA_RATE_LOG
+		WHERE IP_HASH = #{ipHash}
+		AND CREATED_AT >= (CURRENT_DATE - (#{seconds} / 86400))
+	</select>
+
+	<!-- 작성 로그 추가 -->
+	<insert id="insertWriteLog">
+		INSERT INTO ADMIN.TB_QNA_RATE_LOG (LOG_ID, IP_HASH, USER_ID, CREATED_AT)
+		VALUES (
+		ADMIN.SEQ_QNA_RATE_LOG.NEXTVAL,
+		#{ipHash, jdbcType=CHAR},
+		#{userId, jdbcType=VARCHAR},
+		CURRENT_DATE
+		)
+	</insert>
+
+</mapper>

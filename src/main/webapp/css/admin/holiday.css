@@ -1,0 +1,215 @@
+@charset "UTF-8";
+
+/* ===== Holiday (adminHoliday) scoped ===== */
+.page-adminHoliday .holiday-wrap{
+  display:grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.page-adminHoliday .holiday-card{
+  background:#fff;
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:18px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.06);
+  overflow:hidden;
+}
+.page-adminHoliday .holiday-card__head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+  padding: 16px 16px;
+  border-bottom:1px solid rgba(0,0,0,.06);
+  background: rgba(0,0,0,.015);
+}
+.page-adminHoliday .holiday-title{
+  margin:0;
+  font-size:16px;
+  font-weight:950;
+}
+.page-adminHoliday .holiday-sub{
+  margin:4px 0 0;
+  font-size:12px;
+  opacity:.70;
+}
+.page-adminHoliday .holiday-nav{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.page-adminHoliday .ym-pill{
+  display:inline-flex;
+  align-items:center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius:999px;
+  border:1px solid rgba(0,0,0,.10);
+  background:#fff;
+  font-weight:950;
+  font-size:13px;
+  letter-spacing:-.01em;
+}
+
+.page-adminHoliday .holiday-body{
+  padding: 14px 16px 16px;
+}
+
+/* Calendar grid */
+.page-adminHoliday .cal-grid{
+  display:grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.page-adminHoliday .cal-dow{
+  text-align:center;
+  font-size:12px;
+  font-weight:900;
+  opacity:.65;
+  padding: 6px 0;
+}
+.page-adminHoliday .cal-cell{
+  position:relative;
+  border-radius:16px;
+  border:1px solid rgba(0,0,0,.08);
+  background:#fff;
+  min-height: 74px;
+  padding: 10px 10px 10px;
+  cursor:pointer;
+  transition: transform .10s ease, box-shadow .10s ease, background .10s ease;
+  user-select:none;
+}
+.page-adminHoliday .cal-cell:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 10px 18px rgba(0,0,0,.07);
+}
+.page-adminHoliday .cal-cell.is-empty{
+  border-color: rgba(0,0,0,.04);
+  background: rgba(0,0,0,.02);
+  cursor: default;
+  box-shadow: none;
+}
+.page-adminHoliday .cal-cell.is-empty:hover{ transform:none; }
+
+.page-adminHoliday .cal-day{
+  font-weight:950;
+  font-size:14px;
+  letter-spacing:-.01em;
+}
+.page-adminHoliday .cal-badges{
+  margin-top: 8px;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.page-adminHoliday .tag{
+  display:inline-flex;
+  align-items:center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:900;
+  border:1px solid rgba(0,0,0,.10);
+  background: rgba(0,0,0,.03);
+  color: rgba(0,0,0,.72);
+}
+.page-adminHoliday .tag-closed{
+  border-color: rgba(255, 106, 43, .28);
+  background: rgba(255, 106, 43, .12);
+  color: rgba(110,40,10,.95);
+}
+
+/* Selected(휴무) */
+.page-adminHoliday .cal-cell.is-closed{
+  background: radial-gradient(360px 220px at 20% 10%, rgba(255, 204, 0, .18), transparent 60%),
+              rgba(255, 245, 230, .55);
+  border-color: rgba(255, 106, 43, .22);
+}
+.page-adminHoliday .cal-cell.is-closed .tag-closed{ display:inline-flex; }
+
+/* Today */
+.page-adminHoliday .cal-cell.is-today{
+  outline: 2px solid rgba(0,0,0,.14);
+  outline-offset: 2px;
+}
+
+/* Side list */
+.page-adminHoliday .list{
+  margin: 0;
+  padding: 0;
+  list-style:none;
+  display:grid;
+  gap: 10px;
+}
+.page-adminHoliday .item{
+  border-radius:16px;
+  border:1px solid rgba(0,0,0,.08);
+  background:#fff;
+  padding: 12px 12px;
+}
+.page-adminHoliday .item__top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+}
+.page-adminHoliday .item__ymd{
+  font-weight:950;
+  font-size:13px;
+}
+.page-adminHoliday .item__meta{
+  font-size:12px;
+  opacity:.75;
+  margin-top: 6px;
+  line-height:1.45;
+}
+.page-adminHoliday .item__btns{
+  display:flex;
+  gap: 8px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.page-adminHoliday .btn-mini{
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-weight: 950;
+  font-size: 12px;
+  border: 1px solid rgba(0,0,0,.10);
+  background:#fff;
+  cursor:pointer;
+}
+.page-adminHoliday .btn-mini:hover{ background: rgba(0,0,0,.03); }
+.page-adminHoliday .btn-mini.is-danger{
+  background:#fff5f5;
+  border-color:rgba(220,0,0,.18);
+  color:#c40000;
+}
+
+/* Toast */
+.page-adminHoliday .toast{
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: rgba(17,17,17,.92);
+  color:#fff;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 900;
+  opacity: 0;
+  pointer-events:none;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 99999;
+}
+.page-adminHoliday .toast.is-on{
+  opacity: 1;
+  transform: translateX(-50%) translateY(-2px);
+}
+
+@media (max-width: 1024px){
+  .page-adminHoliday .holiday-wrap{ grid-template-columns: 1fr; }
+}

@@ -1,0 +1,630 @@
+@charset "UTF-8";
+
+/* Google Fonts (Noto Sans KR) */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
+
+:root{
+  --font-sans: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --header-h: 80px;
+  --footer-mini-h: 56px;
+}
+
+/* ==================================================
+   html / body 기본
+================================================== */
+html, body{
+  height: 100%;
+  font-family: var(--font-sans);
+}
+
+body{
+  background: #fff;
+  color: #111;
+  font-size: 14px;
+}
+
+/* ==================================================
+   Anchor / 기본 reset
+================================================== */
+a,
+a:hover,
+a:active,
+a:focus{
+  text-decoration: none;
+  outline: none;
+}
+
+a:visited{
+  text-decoration: none;
+  outline: none;
+  color: inherit;
+}
+
+button{ cursor: pointer; }
+
+/* ==================================================
+   Header (고정)
+================================================== */
+.hr-header{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  background: rgba(255,255,255,.95);
+  border-bottom: 1px solid #eee;
+  color: #111;
+  z-index: 9999;
+}
+
+.hr-header a,
+.hr-header a:visited{
+  color:#111;
+}
+
+/* hover/focus */
+.hr-header__nav a,
+.hr-header__user a{
+  padding: 8px 10px;
+  border-radius: 8px;
+  color:#111;
+}
+
+.hr-header .hr-header__nav a:hover,
+.hr-header .hr-header__nav a:focus,
+.hr-header .hr-header__user a:hover,
+.hr-header .hr-header__user a:focus{
+  background: rgba(200, 30, 30, .08);
+}
+
+/* 현재 페이지(active) */
+.hr-header .hr-header__nav a.is-active,
+.hr-header .hr-header__user a.is-active{
+  background: rgba(200,30,30,.14);
+  font-weight: 700;
+}
+
+.hr-header__inner{
+  height: 100%;
+  width: min(1200px, 92%);
+  margin: 0 auto;
+  display:flex;
+  align-items:center;
+  gap: 18px;
+}
+
+.hr-header__logo{ display:flex; align-items:center; }
+
+.hr-header__logoImg{
+  height: 44px;
+  width: auto;
+  display:block;
+}
+
+/* 상단 네비 */
+.hr-header__nav{
+  display:flex;
+  align-items:center;
+  gap: 16px;
+}
+
+/* 유저 메뉴 */
+.hr-header__user{
+  margin-left: auto;
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+.hr-header__userName{ font-size: 13px; opacity: .85; }
+
+/* ==================================================
+   Header Dropdown
+================================================== */
+.hr-navItem--dropdown{ position: relative; }
+.hr-navLink{ display:inline-flex; align-items:center; gap:6px; }
+
+.hr-navItem--dropdown[data-active="true"] > .hr-navLink{
+  background: rgba(200,30,30,.14);
+  font-weight: 700;
+}
+
+.hr-dropdown{
+  position:absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  min-width: 170px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.98);
+  border: 1px solid rgba(0,0,0,.08);
+  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+  z-index: 10000;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease, visibility .15s ease;
+}
+
+.hr-dropdown__link{
+  display:block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color:#111;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.hr-dropdown__link[data-active="true"]{
+  background: rgba(200,30,30,.12);
+  font-weight: 700;
+}
+
+.hr-dropdown__link:hover,
+.hr-dropdown__link:focus{
+  background: rgba(0,0,0,.06);
+  outline:none;
+}
+
+.hr-navItem--dropdown:hover .hr-dropdown,
+.hr-navItem--dropdown:focus-within .hr-dropdown{
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* hover 끊김 방지용 투명 브리지 */
+.hr-navItem--dropdown::after{
+  content:"";
+  position:absolute;
+  left:0; right:0;
+  top:100%;
+  height: 12px;
+}
+
+/* ==================================================
+   Footer (고정 - mini + panel)
+================================================== */
+.hr-footer{
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 9997;
+  background: #111;
+  color: #ddd;
+  border-top: 1px solid rgba(255,255,255,.12);
+  font-size: 13px;
+}
+
+.hr-footer__text a{ color:#ddd; }
+
+/* 항상 보이는 최소 바 */
+.hr-footer__mini{
+  height: var(--footer-mini-h);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding: 0 14px;
+}
+
+/* 토글 버튼 */
+.hr-footer__toggle{
+  position:absolute;
+  top:-34px;
+  right:16px;
+  height:34px;
+  padding:0 12px;
+  border:1px solid rgba(255,255,255,.18);
+  border-bottom:none;
+  border-radius: 12px 12px 0 0;
+  background: rgba(17,17,17,.95);
+  color:#fff;
+  cursor:pointer;
+}
+
+/* 슬라이드 패널(처음엔 숨김: jQuery slideToggle 대상) */
+.hr-footer__panel{
+  display:none;
+  background:#111;
+}
+
+.hr-footer__inner{
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 16px 18px;
+}
+
+.hr-footer__cols{
+  display:grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 14px;
+}
+
+.hr-footer__title{
+  font-weight:800;
+  color:#fff;
+  margin-bottom: 6px;
+}
+
+.hr-footer__links a{
+  display:inline-block;
+  margin-right:10px;
+  color:#bbb;
+}
+.hr-footer__links a:hover{
+  color:#fff;
+  text-decoration: underline;
+}
+
+.hr-footer__copy{
+  margin-top:10px;
+  font-size:12px;
+  color:#777;
+}
+
+/* ==================================================
+   Sub Layout (콘텐츠)
+================================================== */
+.hr-container{
+  display:block;
+  min-height: calc(100vh - var(--header-h) - var(--footer-mini-h));
+  min-height: calc(100dvh - var(--header-h) - var(--footer-mini-h));
+}
+
+.hr-content{
+  width: min(var(--wrap), 92%);
+  margin: 0 auto;
+  padding: 24px 0;
+  padding-top: var(--header-h);
+  padding-bottom: var(--footer-mini-h);
+}
+
+/* ==================================================
+   Loading Overlay (공통)
+================================================== */
+.hr-loading{
+  position: fixed;
+  inset: 0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background: rgba(0,0,0,.45);
+  z-index: 99999;
+}
+.hr-loading.is-open{ display:flex; }
+
+.hr-loading__box{
+  min-width: 220px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background:#111;
+  color:#fff;
+  text-align:center;
+}
+.hr-loading__spinner{
+  width:34px; height:34px;
+  border-radius:50%;
+  border:4px solid rgba(255,255,255,.25);
+  border-top-color: rgba(255,255,255,.95);
+  margin: 0 auto 10px;
+  animation: hrSpin 1s linear infinite;
+}
+@keyframes hrSpin{ to{ transform: rotate(360deg); } }
+
+/* ==================================================
+   모바일 메뉴 DOM: 기본은 숨김 (모바일에서만 표시)
+================================================== */
+.hr-mobileMenuToggle,
+.hr-mobileMenuOverlay,
+.hr-mobileMenuPanel{
+  display:none;
+}
+
+/* ==================================================
+   join / login 페이지 상단 미니 네비
+================================================== */
+.hr-header__miniNav{
+  margin-left:auto;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.hr-miniLink{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding: 8px 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  background:#fff;
+  color:#111;
+  font-weight:700;
+  font-size:13px;
+}
+.hr-miniLink:hover{ background:#f5f5f5; }
+.hr-miniLink--primary{
+  border-color:#ff4d2e;
+  color:#ff4d2e !important;
+}
+.hr-miniLink--primary:hover{ background: rgba(255,77,46,.08); }
+
+/* 패딩 */
+.pd0{ padding:0 !important; }
+.pd5{ padding:5px !important; }
+.pd10{ padding:10px !important; }
+.pd15{ padding:15px !important; }
+.pd20{ padding:20px !important; }
+.pd30{ padding:30px !important; }
+.pdt5{ padding-top:5px !important; }
+.pdt10{ padding-top:10px !important; }
+.pdt15{ padding-top:15px !important; }
+.pdt20{ padding-top:20px !important; }
+.pdt30{ padding-top:30px !important; }
+.pdt40{ padding-top:40px !important; }
+.pdr5{ padding-right:5px !important; }
+.pdr10{ padding-right:10px !important; }
+.pdr15{ padding-right:15px !important; }
+.pdr20{ padding-right:20px !important; }
+.pdr30{ padding-right:30px !important; }
+.pdb5{ padding-bottom:5px !important; }
+.pdb10{ padding-bottom:10px !important; }
+.pdb15{ padding-bottom:15px !important; }
+.pdb20{ padding-bottom:20px !important; }
+.pdb30{ padding-bottom:30px !important; }
+.pdl5{ padding-left:5px !important; }
+.pdl10{ padding-left:10px !important; }
+.pdl15{ padding-left:15px !important; }
+.pdl20{ padding-left:20px !important; }
+.pdl30{ padding-left:30px !important; }
+
+/* 마진 */
+.mg0{ margin:0 !important; }
+.mg5{ margin:5px !important; }
+.mg10{ margin:10px !important; }
+.mg15{ margin:15px !important; }
+.mg20{ margin:20px !important; }
+.mg30{ margin:30px !important; }
+.mgt5{ margin-top:5px !important; }
+.mgt10{ margin-top:10px !important; }
+.mgt15{ margin-top:15px !important; }
+.mgt20{ margin-top:20px !important; }
+.mgt30{ margin-top:30px !important; }
+.mgt40{ margin-top:40px !important; }
+.mgt5n { margin-top:-5px !important; }
+.mgt10n { margin-top:-10px !important; }
+.mgr5{ margin-right:5px !important; }
+.mgr10{ margin-right:10px !important; }
+.mgr15{ margin-right:15px !important; }
+.mgr20{ margin-right:20px !important; }
+.mgr30{ margin-right:30px !important; }
+.mgb0{ margin-bottom:0 !important; }
+.mgb5{ margin-bottom:5px !important; }
+.mgb10{ margin-bottom:10px !important; }
+.mgb15{ margin-bottom:15px !important; }
+.mgb20{ margin-bottom:20px !important; }
+.mgb30{ margin-bottom:30px !important; }
+.mgl5{ margin-left:5px !important; }
+.mgl10{ margin-left:10px !important; }
+.mgl15{ margin-left:15px !important; }
+.mgl20{ margin-left:20px !important; }
+.mgl30{ margin-left:30px !important; }
+
+
+/* ==================================================
+   Mobile
+================================================== */
+@media (max-width: 991px){
+
+  /* 0) 모바일 기본: 상단 네비/유저 메뉴 숨김 */
+  .hr-header__nav{ display:none; }
+  .hr-header__user{ display:none; }
+
+  /* 메인(모바일)에서만 로그인/회원가입 노출 */
+  body.hr-body--main .hr-header__user{
+	display: none !important;
+  }
+  body.hr-body--main .hr-header__user a{
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid #eaeaea;
+    background: rgba(255,255,255,.92);
+  }
+  body.hr-body--main .hr-header__user a:hover{ background:#fff; }
+
+  /* 1) 모바일 헤더 간격 */
+  body.hr-body--main .hr-header__inner{ gap: 10px; }
+
+  /* 2) 햄버거 버튼 */
+  .hr-mobileMenuToggle{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin-left:auto;
+    width:44px;
+    height:44px;
+    border: 1px solid #e6e6e6;
+    background:#fff;
+    border-radius: 14px;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,.06);
+  }
+  .hr-mobileMenuToggle:hover{ background:#f6f6f6; }
+
+  /* 3) 오버레이 (항상 존재, 열릴 때만 클릭 가능) */
+  .hr-mobileMenuOverlay{
+    display:block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.42);
+    z-index: 10000;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+
+    touch-action: none; /* ✅ 오버레이에서 드래그/줌 제스처 차단 */
+  }
+  .hr-mobileMenuOverlay.is-open{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* 4) 패널 (풀스크린) */
+  .hr-mobileMenuPanel{
+    display:block;
+    position: fixed;
+    inset: 0;
+    height: 100svh;
+    height: 100dvh;               /* 주소창 대응 */
+    background:#fff;
+    z-index: 10001;
+
+    padding: 0 16px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+
+    overscroll-behavior: contain; /* ✅ 바운스가 배경으로 전달되는 것 차단 */
+    touch-action: pan-y;          /* ✅ 패널은 세로 스크롤만 */
+
+    transform: translateX(100%);
+    transition: transform .25s ease;
+  }
+  .hr-mobileMenuPanel.is-open{
+    transform: translateX(0);
+  }
+
+  /* 메뉴 열렸을 때 배경 스크롤 기본 차단 (iOS는 JS에서 position:fixed 잠금 권장) */
+  body.hr-mobile-open{
+    overflow:hidden;
+    height: 100%;
+  }
+
+  /* 5) 상단바 */
+  .hr-mobileMenuTop{
+    position: sticky;
+    top: 0;
+    left: 0; right: 0;
+
+    height: 72px;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+
+    padding: 0 16px;
+    margin: 0 -16px;
+
+    border-bottom: 1px solid #eee;
+    background: rgba(255,255,255,.96);
+    backdrop-filter: blur(8px);
+
+    z-index: 2;
+  }
+  .hr-mobileMenuTop strong{
+    font-size: 16px;
+    font-weight: 900;
+    color:#111;
+  }
+
+  /* 닫기 버튼 */
+  .hr-mobileMenuClose{
+    width: 46px;
+    height: 46px;
+    border: 1px solid #e6e6e6;
+    background:#fff;
+    border-radius: 16px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 20px;
+    line-height: 1;
+    color:#111;
+  }
+  .hr-mobileMenuClose:hover{ background:#f4f4f4; }
+
+  /* 섹션 카드 */
+  .hr-mobileMenuSection{
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 18px;
+    background:#fff;
+  }
+  .hr-mobileMenuSection:first-of-type{ margin-top: 12px; }
+
+  /* 라벨 */
+  .hr-mobileMenuLabel{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin: 0 0 10px;
+    padding: 4px 4px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    color:#666;
+    border-bottom: 1px dashed #e9e9e9;
+  }
+  .hr-mobileMenuLabel:before{
+    content:"";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background:#ff4d2e;
+  }
+
+  /* 링크 버튼 */
+  .hr-mobileMenuSection a{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    padding: 14px 12px;
+    border-radius: 16px;
+    color:#111;
+    text-decoration:none;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.2;
+    min-height: 52px;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+  }
+  .hr-mobileMenuSection a:hover{ background:#f6f6f6; }
+
+  /* active */
+  .hr-mobileMenuPanel a.is-active{
+    font-weight: 800;
+    color: #c81e1e;
+    background: rgba(200,30,30,.10);
+    border-radius: 10px;
+  }
+
+  /* 아이콘(이모지) */
+  .hr-mobileMenuSection a[data-ico]::before{
+    content: attr(data-ico);
+    width: 38px;
+    height: 38px;
+    border-radius: 14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(0,0,0,.06);
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+
+  /* 타일 섹션: 2열 그리드 */
+  .hr-mobileMenuSection--tiles .hr-mobileMenuGrid{
+    display:grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* ==================================================
+   NOTE: iOS 입력 터치 확대 방지(선택)
+   - input/select/textarea 폰트 16px 미만이면 자동 줌될 수 있음
+================================================== */
+/*
+input, select, textarea{ font-size:16px; }
+*/

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="egovframework.hoprestaurant.mapper.AdminMenuMapper">
+
+	<resultMap id="menuMap" type="MenuVO">
+		<result column="MENU_ID" property="menuId" />
+		<result column="CATEGORY_ID" property="categoryId" />
+		<result column="CATEGORY_NAME" property="categoryName" />
+		<result column="MENU_NAME" property="menuName" />
+		<result column="MENU_PRICE" property="menuPrice" />
+		<result column="MENU_DESC" property="menuDesc" />
+		<result column="IMG_PATH" property="imgPath" />
+		<result column="SORT_NO" property="sortNo" />
+		<result column="VISIBLE_YN" property="visibleYn" />
+		<result column="SOLDOUT_YN" property="soldoutYn" />
+		<result column="USE_YN" property="useYn" />
+		<result column="DEL_YN" property="delYn" />
+		<result column="SIGNATURE_YN" property="signatureYn" />
+		<result column="MARKET_PRICE_YN" property="marketPriceYn" />
+		<result column="PRICE_TEXT" property="priceText" />
+	</resultMap>
+
+	<!-- 목록(페이징) -->
+	<select id="selectMenuList" parameterType="MenuSearchVO"
+		resultMap="menuMap">
+		SELECT
+		MENU_ID,
+		CATEGORY_ID,
+		CATEGORY_NAME,
+		MENU_NAME,
+		MENU_PRICE,
+		MARKET_PRICE_YN,
+		PRICE_TEXT,
+		MENU_DESC,
+		IMG_PATH,
+		SORT_NO,
+		VISIBLE_YN,
+		SOLDOUT_YN,
+		USE_YN,
+		DEL_YN,
+		SIGNATURE_YN
+		FROM (
+		SELECT
+		ROW_NUMBER() OVER(ORDER BY m.SORT_NO ASC, m.MENU_ID DESC) rn,
+		m.MENU_ID,
+		m.CATEGORY_ID,
+		c.CATEGORY_NAME,
+		m.MENU_NAME,
+		m.MENU_PRICE,
+		m.MARKET_PRICE_YN,
+		m.PRICE_TEXT,
+		m.MENU_DESC,
+		m.IMG_PATH,
+		m.SORT_NO,
+		m.VISIBLE_YN,
+		m.SOLDOUT_YN,
+		m.USE_YN,
+		m.DEL_YN,
+		m.SIGNATURE_YN
+		FROM ADMIN.MENU m
+		JOIN ADMIN.MENU_CATEGORY c
+		ON c.CATEGORY_ID = m.CATEGORY_ID
+		WHERE m.DEL_YN = 'N'
+
+		<if test="categoryId != null">
+			AND m.CATEGORY_ID = #{categoryId}
+		</if>
+
+		<if test="keyword != null and keyword != ''">
+			AND (m.MENU_NAME LIKE '%'||#{keyword}||'%'
+			OR m.MENU_DESC LIKE '%'||#{keyword}||'%')
+		</if>
+
+		<if test="useYn != null and useYn != ''">
+			AND m.USE_YN = #{useYn}
+		</if>
+
+		<if test="visibleYn != null and visibleYn != ''">
+			AND m.VISIBLE_YN = #{visibleYn}
+		</if>
+
+		<if test="soldoutYn != null and soldoutYn != ''">
+			AND m.SOLDOUT_YN = #{soldoutYn}
+		</if>
+
+		<if test="signatureYn != null and signatureYn != ''">
+			AND m.SIGNATURE_YN = #{signatureYn}
+		</if>
+
+		)
+		WHERE rn BETWEEN #{firstIndex}+1
+		AND #{firstIndex}+#{recordCountPerPage}
+
+	</select>
+
+	<!-- 목록 카운트 -->
+	<select id="selectMenuListCnt" parameterType="MenuSearchVO"
+		resultType="int">
+
+		SELECT COUNT(1)
+		FROM ADMIN.MENU m
+		WHERE m.DEL_YN = 'N'
+
+		<if test="categoryId != null">
+			AND m.CATEGORY_ID = #{categoryId}
+		</if>
+
+		<if test="keyword != null and keyword != ''">
+			AND (m.MENU_NAME LIKE '%'||#{keyword}||'%' OR m.MENU_DESC LIKE
+			'%'||#{keyword}||'%')
+		</if>
+
+		<if test="useYn != null and useYn != ''">
+			AND m.USE_YN = #{useYn}
+		</if>
+
+		<if test="visibleYn != null and visibleYn != ''">
+			AND m.VISIBLE_YN = #{visibleYn}
+		</if>
+
+		<if test="soldoutYn != null and soldoutYn != ''">
+			AND m.SOLDOUT_YN = #{soldoutYn}
+		</if>
+
+		<if test="signatureYn != null and signatureYn != ''">
+			AND m.SIGNATURE_YN = #{signatureYn}
+		</if>
+	</select>
+
+	<!-- 단건 -->
+	<select id="selectMenuById" parameterType="long"
+		resultMap="menuMap">
+		SELECT
+		MENU_ID, CATEGORY_ID, MENU_NAME, MENU_PRICE, MARKET_PRICE_YN, PRICE_TEXT,
+		MENU_DESC, IMG_PATH,
+		SORT_NO, VISIBLE_YN, SOLDOUT_YN, USE_YN, DEL_YN, SIGNATURE_YN
+		FROM ADMIN.MENU
+		WHERE MENU_ID = #{menuId}
+	</select>
+
+	<!-- 등록: 트리거가 MENU_ID 채우면 MENU_ID 컬럼은 빼는 게 깔끔 -->
+	<insert id="insertMenu" parameterType="MenuVO">
+		INSERT INTO ADMIN.MENU
+		(CATEGORY_ID, MENU_NAME, MENU_PRICE, MARKET_PRICE_YN, PRICE_TEXT,
+		MENU_DESC, IMG_PATH,
+		SORT_NO, VISIBLE_YN, SOLDOUT_YN, DEL_YN,
+		REG_ADMIN_ID, REG_DATE)
+		VALUES
+		(#{categoryId}, #{menuName},
+		#{menuPrice, jdbcType=NUMERIC},
+		NVL(#{marketPriceYn}, 'N'),
+		#{priceText, jdbcType=VARCHAR},
+		#{menuDesc, jdbcType=VARCHAR},
+		#{imgPath, jdbcType=VARCHAR},
+		NVL(#{sortNo},0), NVL(#{visibleYn},'Y'), NVL(#{soldoutYn},'N'), 'N',
+		#{regAdminId, jdbcType=VARCHAR}, CURRENT_DATE)
+	</insert>
+
+	<!-- 수정 -->
+	<update id="updateMenu" parameterType="MenuVO">
+		UPDATE ADMIN.MENU
+		SET
+		CATEGORY_ID = #{categoryId},
+		MENU_NAME = #{menuName},
+		MENU_PRICE = #{menuPrice, jdbcType=NUMERIC},
+		MARKET_PRICE_YN = NVL(#{marketPriceYn}, 'N'),
+		PRICE_TEXT = #{priceText, jdbcType=VARCHAR},
+		MENU_DESC = #{menuDesc, jdbcType=VARCHAR},
+		IMG_PATH = #{imgPath, jdbcType=VARCHAR},
+		SORT_NO = #{sortNo},
+		VISIBLE_YN = #{visibleYn},
+		SOLDOUT_YN = #{soldoutYn},
+		UPD_ADMIN_ID = #{updAdminId, jdbcType=VARCHAR},
+		UPD_DATE = CURRENT_DATE
+		WHERE MENU_ID = #{menuId}
+	</update>
+
+	<!-- 토글/정렬 -->
+	<update id="updateVisibleYn">
+		UPDATE ADMIN.MENU SET VISIBLE_YN = #{visibleYn} WHERE MENU_ID = #{menuId}
+	</update>
+
+	<update id="updateSoldoutYn">
+		UPDATE ADMIN.MENU SET SOLDOUT_YN = #{soldoutYn} WHERE MENU_ID = #{menuId}
+	</update>
+
+	<update id="updateSortNo">
+		UPDATE ADMIN.MENU SET SORT_NO = #{sortNo} WHERE MENU_ID = #{menuId}
+	</update>
+
+	<select id="countSignatureMenu" resultType="int">
+		SELECT COUNT(*)
+		FROM ADMIN.MENU
+		WHERE DEL_YN='N'
+		AND USE_YN='Y'
+		AND SIGNATURE_YN='Y'
+	</select>
+
+	<update id="updateSignatureYn">
+		UPDATE ADMIN.MENU
+		SET SIGNATURE_YN = #{signatureYn},
+		UPD_ADMIN_ID = #{updAdminId},
+		UPD_DATE = CURRENT_DATE
+		WHERE MENU_ID = #{menuId}
+	</update>
+
+	<!-- 셀렉트용 카테고리(사용중만) -->
+	<select id="selectCategoryListForSelect"
+		resultType="MenuCategoryVO">
+		SELECT CATEGORY_ID, CATEGORY_NAME
+		FROM ADMIN.MENU_CATEGORY
+		WHERE USE_YN='Y'
+		ORDER BY SORT_NO ASC, CATEGORY_ID ASC
+	</select>
+
+	<select id="selectAdminStat" resultType="AdminStatVO">
+		SELECT
+		COUNT(*) AS totalMenu,
+		SUM(CASE WHEN VISIBLE_YN = 'Y' THEN 1 ELSE 0 END) AS visibleMenu,
+		SUM(CASE WHEN SOLDOUT_YN = 'Y' THEN 1 ELSE 0 END) AS soldOutMenu,
+		SUM(CASE WHEN SIGNATURE_YN = 'Y' THEN 1 ELSE 0 END) AS signatureMenu
+		FROM ADMIN.MENU
+		WHERE DEL_YN = 'N'
+		AND USE_YN = 'Y'
+	</select>
+
+
+</mapper>

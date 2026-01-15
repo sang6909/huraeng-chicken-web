@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="egovframework.hoprestaurant.mapper.MailSendLogMapper">
+
+	<!-- 오늘 인증메일 발송 횟수 -->
+	<select id="countTodayVerifyMail" parameterType="string"
+		resultType="int">
+	  <![CDATA[
+	  SELECT COUNT(*)
+	    FROM TB_MAIL_SEND_LOG
+	   WHERE EMAIL_HASH = #{emailHash}
+	     AND MAIL_TYPE = 'VERIFY'
+	     AND SENT_DT >= TRUNC(CURRENT_DATE)
+	     AND SENT_DT <  TRUNC(CURRENT_DATE) + 1
+	  ]]>
+	</select>
+
+	<!-- 오늘 비밀번호 재설정메일 발송 횟수 -->
+	<select id="countTodayPwdResetMail" parameterType="string"
+		resultType="int">
+	  <![CDATA[
+	  SELECT COUNT(*)
+	    FROM TB_MAIL_SEND_LOG
+	   WHERE EMAIL_HASH = #{emailHash}
+	     AND MAIL_TYPE = 'PWD_RESET'
+	     AND SENT_DT >= TRUNC(CURRENT_DATE)
+	     AND SENT_DT <  TRUNC(CURRENT_DATE) + 1
+	  ]]>
+	</select>
+
+	<!-- 비밀번호 재설정메일 발송 로그 저장 -->
+	<insert id="insertPwdResetMailLog" parameterType="map">
+		INSERT INTO TB_MAIL_SEND_LOG
+		(LOG_ID, EMAIL_HASH, MAIL_TYPE, SENT_DT, IP_ADDR)
+		VALUES
+		(SEQ_TB_MAIL_SEND_LOG.NEXTVAL,
+		#{emailHash},
+		'PWD_RESET',
+		CURRENT_DATE,
+		#{ipAddr})
+	</insert>
+
+	<!-- 발송 로그 저장 -->
+	<insert id="insertVerifyMailLog" parameterType="map">
+		INSERT INTO TB_MAIL_SEND_LOG
+		(LOG_ID, EMAIL_HASH, MAIL_TYPE, SENT_DT, IP_ADDR)
+		VALUES
+		(SEQ_TB_MAIL_SEND_LOG.NEXTVAL,
+		#{emailHash},
+		'VERIFY',
+		CURRENT_DATE,
+		#{ipAddr})
+	</insert>
+
+	<!-- 비밀번호 재설정 메일 최근 발송 시각 -->
+	<select id="selectLastPwdResetSentDt" parameterType="string"
+		resultType="java.util.Date">
+	  <![CDATA[
+	  SELECT MAX(SENT_DT)
+	    FROM TB_MAIL_SEND_LOG
+	   WHERE EMAIL_HASH = #{emailHash}
+	     AND MAIL_TYPE = 'PWD_RESET'
+	  ]]>
+	</select>
+
+	<!-- 하루 발송 횟수 (FIND_ID) -->
+	<select id="countTodayFindIdMail" parameterType="string"
+		resultType="int">
+		<![CDATA[
+		  SELECT COUNT(*)
+		  FROM TB_MAIL_SEND_LOG
+		  WHERE EMAIL_HASH = #{emailHash}
+		    AND MAIL_TYPE  = 'FIND_ID'
+		    AND SENT_DT >= TRUNC(CURRENT_DATE)
+		    AND SENT_DT <  TRUNC(CURRENT_DATE) + 1
+		 ]]>
+	</select>
+
+	<!-- FIND_ID 로그 insert -->
+	<insert id="insertFindIdMailLog" parameterType="map">
+		<![CDATA[
+		  INSERT INTO TB_MAIL_SEND_LOG (LOG_ID, EMAIL_HASH, MAIL_TYPE, IP_ADDR)
+		  VALUES (SEQ_TB_MAIL_SEND_LOG.NEXTVAL, #{emailHash}, 'FIND_ID', #{ipAddr})
+		]]>
+	</insert>
+
+	<select id="selectLastFindIdSentDt" parameterType="string"
+		resultType="java.util.Date">
+		<![CDATA[
+		  SELECT MAX(SENT_DT)
+		  FROM TB_MAIL_SEND_LOG
+		  WHERE EMAIL_HASH = #{emailHash}
+		    AND MAIL_TYPE  = 'FIND_ID'
+		]]>
+	</select>
+
+	<!-- 오늘 QNA 답변 알림 발송 횟수 (선택: 스팸/중복 방지용) -->
+	<select id="countTodayQnaAnswerMail" parameterType="string"
+		resultType="int">
+		  <![CDATA[
+		  SELECT COUNT(*)
+		    FROM TB_MAIL_SEND_LOG
+		   WHERE EMAIL_HASH = #{emailHash}
+		     AND MAIL_TYPE  = 'QNA_ANSWER'
+		     AND SENT_DT >= TRUNC(CURRENT_DATE)
+		     AND SENT_DT <  TRUNC(CURRENT_DATE) + 1
+		  ]]>
+	</select>
+
+	<!-- QNA 답변 알림 메일 발송 로그 -->
+	<insert id="insertQnaAnswerMailLog" parameterType="map">
+		  <![CDATA[
+		    INSERT INTO TB_MAIL_SEND_LOG (LOG_ID, EMAIL_HASH, MAIL_TYPE, SENT_DT, IP_ADDR)
+		    VALUES (SEQ_TB_MAIL_SEND_LOG.NEXTVAL, #{emailHash}, 'QNA_ANSWER', CURRENT_DATE, #{ipAddr})
+		  ]]>
+	</insert>
+
+	<!-- QNA 신규 문의(관리자 알림) 발송 로그 저장 -->
+	<insert id="insertQnaNewMailLog" parameterType="map">
+		  <![CDATA[
+		    INSERT INTO TB_MAIL_SEND_LOG
+		      (LOG_ID, EMAIL_HASH, MAIL_TYPE, SENT_DT, IP_ADDR)
+		    VALUES
+		      (SEQ_TB_MAIL_SEND_LOG.NEXTVAL,
+		       #{emailHash},
+		       'QNA_NEW',
+		       CURRENT_DATE,
+		       #{ipAddr})
+		  ]]>
+	</insert>
+
+</mapper>

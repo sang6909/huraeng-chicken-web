@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="egovframework.hoprestaurant.mapper.BoardMapper">
+
+	<!-- 목록 (Oracle 11g 호환: ROW_NUMBER 페이징) -->
+	<select id="selectPostList" parameterType="BoardSearchVO"
+		resultType="BoardPostVO">
+		SELECT
+		postId,
+		title,
+		writerName,
+		writerId,
+		viewCnt,
+		noticeYn,
+		secretYn,
+		answeredYn,
+		createdAt
+		FROM (
+		SELECT
+		t.*,
+		ROW_NUMBER() OVER (
+		ORDER BY
+		CASE WHEN t.noticeYn = 'Y' THEN 0 ELSE 1 END,
+		t.createdAt DESC,
+		t.postId DESC
+		) AS rn
+		FROM (
+		SELECT
+		p.POST_ID AS postId,
+		p.TITLE AS title,
+		p.WRITER_NAME AS writerName,
+		p.WRITER_ID AS writerId,
+		p.VIEW_CNT AS viewCnt,
+		p.NOTICE_YN AS noticeYn,
+		p.SECRET_YN AS secretYn,
+		p.ANSWERED_YN AS answeredYn,
+		p.CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_POST p
+		JOIN ADMIN.BOARD b ON b.BOARD_ID = p.BOARD_ID
+		WHERE b.BOARD_CODE = #{boardCode}
+		AND p.DEL_YN = 'N'
+		AND p.USE_YN = 'Y'
+		) t
+		)
+		WHERE rn BETWEEN (#{firstIndex} + 1) AND (#{firstIndex} +
+		#{recordCountPerPage})
+	</select>
+
+	<!-- 총 건수 -->
+	<select id="selectPostListCnt" parameterType="BoardSearchVO"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM ADMIN.BOARD_POST p
+		JOIN ADMIN.BOARD b ON b.BOARD_ID = p.BOARD_ID
+		WHERE b.BOARD_CODE = #{boardCode}
+		AND p.DEL_YN = 'N'
+		AND p.USE_YN = 'Y'
+	</select>
+
+	<!-- 상세 -->
+	<select id="selectPostDetail" parameterType="map"
+		resultType="BoardPostVO">
+		SELECT
+		p.POST_ID AS postId,
+		p.TITLE AS title,
+		p.CONTENT AS content,
+		p.WRITER_NAME AS writerName,
+		p.WRITER_ID AS writerId,
+		p.VIEW_CNT AS viewCnt,
+		p.NOTICE_YN AS noticeYn,
+		p.SECRET_YN AS secretYn,
+		p.ANSWERED_YN AS answeredYn,
+		p.CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_POST p
+		JOIN ADMIN.BOARD b ON b.BOARD_ID = p.BOARD_ID
+		WHERE b.BOARD_CODE = #{boardCode}
+		AND p.POST_ID = #{postId}
+		AND p.DEL_YN = 'N'
+		AND p.USE_YN = 'Y'
+	</select>
+
+	<!-- 조회수 증가 -->
+	<update id="updatePostViewCnt" parameterType="long">
+		UPDATE ADMIN.BOARD_POST
+		SET VIEW_CNT = NVL(VIEW_CNT, 0) + 1
+		WHERE POST_ID = #{postId}
+	</update>
+
+	<!-- 공통 insertPost -->
+	<insert id="insertPost" parameterType="map">
+		INSERT INTO ADMIN.BOARD_POST
+		(BOARD_ID, TITLE, CONTENT, WRITER_NAME, NOTICE_YN, USE_YN, DEL_YN, VIEW_CNT,
+		CREATED_AT, UPDATED_AT)
+		VALUES
+		(
+		(SELECT BOARD_ID FROM ADMIN.BOARD WHERE BOARD_CODE = #{boardCode,
+		jdbcType=VARCHAR}),
+		#{title, jdbcType=VARCHAR},
+		#{content, jdbcType=VARCHAR},
+		#{writerName, jdbcType=VARCHAR},
+		#{noticeYn, jdbcType=VARCHAR},
+		'Y',
+		'N',
+		0,
+		CURRENT_DATE,
+		CURRENT_DATE
+		)
+		<selectKey keyProperty="postId" resultType="long"
+			order="AFTER">
+			SELECT ADMIN.SEQ_POST_ID.CURRVAL FROM DUAL
+		</selectKey>
+	</insert>
+
+	<insert id="insertFile" parameterType="BoardFileVO">
+		INSERT INTO ADMIN.BOARD_FILE
+		(POST_ID, FILE_TOKEN, ORIG_FILE_NAME, SAVE_FILE_NAME, SAVE_PATH, FILE_EXT,
+		FILE_SIZE, MIME_TYPE, DEL_YN, CREATED_AT)
+		VALUES
+		(#{postId, jdbcType=VARCHAR}, #{fileToken, jdbcType=VARCHAR}, #{origFileName,
+		jdbcType=VARCHAR}, #{saveFileName, jdbcType=VARCHAR}, #{savePath,
+		jdbcType=VARCHAR}, #{fileExt, jdbcType=VARCHAR}, #{fileSize,
+		jdbcType=VARCHAR}, #{mimeType, jdbcType=VARCHAR}, 'N', CURRENT_DATE)
+	</insert>
+
+	<select id="selectFileListByPostId" parameterType="long"
+		resultType="BoardFileVO">
+		SELECT
+		FILE_ID AS fileId,
+		FILE_TOKEN AS fileToken,
+		POST_ID AS postId,
+		ORIG_FILE_NAME AS origFileName,
+		SAVE_FILE_NAME AS saveFileName,
+		SAVE_PATH AS savePath,
+		FILE_EXT AS fileExt,
+		FILE_SIZE AS fileSize,
+		MIME_TYPE AS mimeType,
+		DEL_YN AS delYn,
+		CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_FILE
+		WHERE POST_ID = #{postId}
+		AND DEL_YN = 'N'
+		ORDER BY FILE_ID DESC
+	</select>
+
+	<!-- 관리자용으로 보관 -->
+	<select id="selectFileById" parameterType="long"
+		resultType="BoardFileVO">
+		SELECT
+		FILE_ID AS fileId,
+		FILE_TOKEN AS fileToken,
+		POST_ID AS postId,
+		ORIG_FILE_NAME AS origFileName,
+		SAVE_FILE_NAME AS saveFileName,
+		SAVE_PATH AS savePath,
+		FILE_EXT AS fileExt,
+		FILE_SIZE AS fileSize,
+		MIME_TYPE AS mimeType,
+		DEL_YN AS delYn,
+		CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_FILE
+		WHERE FILE_ID = #{fileId}
+		AND DEL_YN = 'N'
+	</select>
+
+	<select id="selectFileByToken" parameterType="string"
+		resultType="BoardFileVO">
+		SELECT
+		FILE_ID AS fileId,
+		FILE_TOKEN AS fileToken,
+		POST_ID AS postId,
+		ORIG_FILE_NAME AS origFileName,
+		SAVE_FILE_NAME AS saveFileName,
+		SAVE_PATH AS savePath,
+		FILE_EXT AS fileExt,
+		FILE_SIZE AS fileSize,
+		MIME_TYPE AS mimeType,
+		DEL_YN AS delYn,
+		CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_FILE
+		WHERE FILE_TOKEN = #{token}
+		AND DEL_YN = 'N'
+	</select>
+
+	<!-- 삭제처리(soft) -->
+	<update id="deletePostById" parameterType="map">
+		UPDATE ADMIN.BOARD_POST p
+		SET p.DEL_YN = 'Y',
+		p.UPDATED_AT = CURRENT_DATE
+		WHERE p.POST_ID = #{postId}
+		AND p.DEL_YN = 'N'
+		AND p.USE_YN = 'Y'
+		AND p.BOARD_ID = (
+		SELECT b.BOARD_ID
+		FROM ADMIN.BOARD b
+		WHERE b.BOARD_CODE = #{boardCode}
+		)
+	</update>
+
+	<update id="updatePost" parameterType="map">
+		UPDATE ADMIN.BOARD_POST p
+		SET p.TITLE = #{title},
+		p.CONTENT = #{content},
+		p.WRITER_NAME = #{writerName},
+		p.UPDATED_AT = CURRENT_DATE
+		WHERE p.POST_ID = #{postId}
+		AND p.DEL_YN = 'N'
+		AND p.USE_YN = 'Y'
+		AND p.BOARD_ID = (
+		SELECT b.BOARD_ID
+		FROM ADMIN.BOARD b
+		WHERE b.BOARD_CODE = #{boardCode}
+		)
+	</update>
+
+	<update id="deleteFilesByIds" parameterType="map">
+		UPDATE ADMIN.BOARD_FILE
+		SET DEL_YN = 'Y',
+		UPDATED_AT = CURRENT_DATE
+		WHERE POST_ID = #{postId}
+		AND DEL_YN = 'N'
+		AND FILE_ID IN
+		<foreach collection="deleteFileIds" item="id" open="("
+			separator="," close=")">
+			#{id}
+		</foreach>
+	</update>
+
+	<select id="selectPostPassword" resultType="string">
+		SELECT PASSWORD
+		FROM ADMIN.BOARD_POST
+		WHERE POST_ID = #{postId}
+		AND DEL_YN = 'N'
+	</select>
+
+	<select id="selectBoardIdByCode" resultType="long">
+		SELECT BOARD_ID
+		FROM ADMIN.BOARD
+		WHERE BOARD_CODE = #{boardCode}
+		AND DEL_YN = 'N'
+		AND USE_YN = 'Y'
+	</select>
+
+	<!-- 게시글 등록 -->
+	<insert id="insertBoardPost" parameterType="BoardPostVO">
+		<selectKey keyProperty="postId" resultType="long"
+			order="BEFORE">
+			SELECT ADMIN.SEQ_POST_ID.NEXTVAL FROM DUAL
+		</selectKey>
+
+		INSERT INTO ADMIN.BOARD_POST
+		(
+		POST_ID,
+		BOARD_ID,
+		TITLE,
+		CONTENT,
+		WRITER_NAME,
+		WRITER_ID,
+		PASSWORD,
+		VIEW_CNT,
+		NOTICE_YN,
+		SECRET_YN,
+		ANSWERED_YN,
+		USE_YN,
+		DEL_YN,
+		CREATED_AT,
+		UPDATED_AT
+		)
+		VALUES
+		(
+		#{postId},
+		#{boardId},
+		#{title},
+		#{content},
+		#{writerName, jdbcType=VARCHAR},
+		#{writerId, jdbcType=VARCHAR},
+		#{password, jdbcType=VARCHAR},
+		0,
+		#{noticeYn},
+		#{secretYn},
+		#{answeredYn},
+		#{useYn},
+		#{delYn},
+		CURRENT_DATE,
+		CURRENT_DATE
+		)
+	</insert>
+
+	<!-- qna답변등록 -->
+	<insert id="insertAnswer" parameterType="BoardCommentVO">
+		INSERT INTO ADMIN.BOARD_COMMENT
+		(
+		CMT_ID,
+		POST_ID,
+		CONTENT,
+		WRITER_NAME,
+		WRITER_ID,
+		USE_YN,
+		DEL_YN,
+		CREATED_AT,
+		UPDATED_AT
+		)
+		VALUES
+		(
+		ADMIN.SEQ_CMT_ID.NEXTVAL,
+		#{postId},
+		#{content},
+		#{writerName, jdbcType=VARCHAR},
+		#{writerId, jdbcType=VARCHAR},
+		'Y',
+		'N',
+		CURRENT_DATE,
+		CURRENT_DATE
+		)
+	</insert>
+
+	<!-- answeredYn 업데이트 -->
+	<update id="updateAnsweredYn" parameterType="map">
+		UPDATE ADMIN.BOARD_POST
+		SET ANSWERED_YN = #{answeredYn},
+		UPDATED_AT = CURRENT_DATE
+		WHERE POST_ID = #{postId}
+	</update>
+
+	<!-- 답변조회 -->
+	<select id="selectAnswerByPostId" parameterType="long"
+		resultType="BoardCommentVO">
+		SELECT
+		c.CMT_ID AS cmtId,
+		c.POST_ID AS postId,
+		c.CONTENT AS content,
+		c.WRITER_NAME AS writerName,
+		c.WRITER_ID AS writerId,
+		c.CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_COMMENT c
+		WHERE c.POST_ID = #{postId}
+		AND c.DEL_YN = 'N'
+		AND c.USE_YN = 'Y'
+		ORDER BY c.CMT_ID DESC
+		FETCH FIRST 1 ROWS ONLY
+	</select>
+
+	<update id="updateQnaPost" parameterType="BoardPostVO">
+		UPDATE ADMIN.BOARD_POST
+		SET TITLE = #{title},
+		CONTENT = #{content},
+		SECRET_YN = #{secretYn},
+		UPDATED_AT = CURRENT_DATE
+		WHERE POST_ID = #{postId}
+		AND DEL_YN = 'N'
+	</update>
+
+	<update id="softDeletePost" parameterType="map">
+		UPDATE ADMIN.BOARD_POST
+		SET DEL_YN = 'Y',
+		UPDATED_AT = CURRENT_DATE
+		WHERE POST_ID = #{postId}
+	</update>
+
+	<update id="updateFaqPost" parameterType="BoardPostVO">
+		UPDATE ADMIN.BOARD_POST
+		SET TITLE = #{title},
+		CONTENT = #{content},
+		UPDATED_AT = CURRENT_DATE
+		WHERE POST_ID = #{postId}
+		AND DEL_YN = 'N'
+	</update>
+
+	<select id="selectFaqList" parameterType="BoardSearchVO"
+		resultType="BoardPostVO">
+		SELECT
+		postId,
+		title,
+		content,
+		noticeYn,
+		createdAt
+		FROM (
+		SELECT
+		t.*,
+		ROW_NUMBER() OVER (
+		ORDER BY
+		CASE WHEN t.noticeYn = 'Y' THEN 0 ELSE 1 END,
+		t.createdAt DESC,
+		t.postId DESC
+		) AS rn
+		FROM (
+		SELECT
+		p.POST_ID AS postId,
+		p.TITLE AS title,
+		p.CONTENT AS content,
+		p.NOTICE_YN AS noticeYn,
+		p.CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_POST p
+		JOIN ADMIN.BOARD b ON b.BOARD_ID = p.BOARD_ID
+		WHERE b.BOARD_CODE = 'FAQ'
+		AND p.DEL_YN = 'N'
+		AND p.USE_YN = 'Y'
+		) t
+		)
+		WHERE rn BETWEEN (#{firstIndex} + 1) AND (#{firstIndex} +
+		#{recordCountPerPage})
+	</select>
+
+	<!-- 마이페이지: 내 문의 최근 N건 -->
+	<select id="selectMyQnaRecentList" parameterType="map"
+		resultType="BoardPostVO">
+		SELECT
+		postId,
+		title,
+		secretYn,
+		answeredYn,
+		createdAt
+		FROM (
+		SELECT
+		p.POST_ID AS postId,
+		p.TITLE AS title,
+		p.SECRET_YN AS secretYn,
+		p.ANSWERED_YN AS answeredYn,
+		p.CREATED_AT AS createdAt
+		FROM ADMIN.BOARD_POST p
+		JOIN ADMIN.BOARD b
+		ON b.BOARD_ID = p.BOARD_ID
+		WHERE b.BOARD_CODE = #{boardCode}
+		AND p.WRITER_ID = #{writerId}
+		AND p.DEL_YN = 'N'
+		AND p.USE_YN = 'Y'
+		ORDER BY p.CREATED_AT DESC, p.POST_ID DESC
+		)
+		WHERE ROWNUM &lt;= #{limit}
+	</select>
+
+
+
+
+
+</mapper>

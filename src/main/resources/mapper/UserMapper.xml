@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="egovframework.hoprestaurant.mapper.UserMapper">
+	<select id="selectByUserId" parameterType="string"
+		resultType="UserVO">
+		SELECT
+		USER_ID userId,
+		USER_NAME userName,
+		EMAIL_ENC emailEnc,
+		EMAIL_HASH emailHash,
+		PHONE_ENC phoneEnc,
+		PHONE_HASH phoneHash,
+		PASSWORD_HASH passwordHash,
+		ROLE role,
+		USE_YN useYn,
+		EMAIL_VERIFIED_YN emailVerifiedYn,
+		EMAIL_VERIFY_TOKEN_HASH emailVerifyTokenHash,
+		EMAIL_VERIFY_EXPIRES_DT emailVerifyExpiresDt,
+		EMAIL_VERIFY_SENT_DT emailVerifySentDt,
+		EMAIL_VERIFIED_DT emailVerifiedDt,
+		REG_DT regDt,
+		UPD_DT updDt
+		FROM TB_USER
+		WHERE USER_ID = #{userId}
+	</select>
+
+	<select id="selectByEmailHash" parameterType="string"
+		resultType="UserVO">
+		SELECT
+		USER_ID userId,
+		USER_NAME userName,
+		USE_YN useYn,
+		EMAIL_ENC emailEnc,
+		EMAIL_HASH emailHash,
+		EMAIL_VERIFIED_YN emailVerifiedYn,
+		EMAIL_VERIFY_EXPIRES_DT emailVerifyExpiresDt
+		FROM TB_USER
+		WHERE EMAIL_HASH = #{emailHash}
+	</select>
+
+	<!-- 회원등록 -->
+	<insert id="insertUser" parameterType="UserVO">
+		INSERT INTO TB_USER (
+		USER_ID, USER_NAME,
+		EMAIL_ENC, EMAIL_HASH,
+		PHONE_ENC, PHONE_HASH,
+		PASSWORD_HASH,
+		ROLE, USE_YN,
+		EMAIL_VERIFIED_YN,
+		EMAIL_VERIFY_TOKEN_HASH, EMAIL_VERIFY_EXPIRES_DT, EMAIL_VERIFY_SENT_DT,
+		REG_DT, UPD_DT
+		) VALUES (
+		#{userId}, #{userName},
+		#{emailEnc}, #{emailHash},
+		#{phoneEnc, jdbcType=VARCHAR}, #{phoneHash, jdbcType=VARCHAR},
+		#{passwordHash},
+		'USER', 'Y',
+		'N',
+		#{emailVerifyTokenHash}, CURRENT_DATE + (1/24), CURRENT_DATE,
+		CURRENT_DATE, CURRENT_DATE
+		)
+	</insert>
+
+	<!-- 탈퇴계정활성화 -->
+	<update id="reactivateUser" parameterType="UserVO">
+		UPDATE TB_USER
+		SET USER_NAME = #{userName},
+
+		EMAIL_ENC = #{emailEnc},
+		EMAIL_HASH = #{emailHash},
+		PHONE_ENC = #{phoneEnc, jdbcType=VARCHAR},
+		PHONE_HASH = #{phoneHash, jdbcType=VARCHAR},
+
+		PASSWORD_HASH = #{passwordHash},
+
+		ROLE = 'USER',
+		USE_YN = 'Y',
+		WITHDRAW_DT = NULL,
+
+		EMAIL_VERIFIED_YN = 'N',
+		EMAIL_VERIFY_TOKEN_HASH = #{emailVerifyTokenHash},
+		EMAIL_VERIFY_EXPIRES_DT = CURRENT_DATE + (1/24),
+		EMAIL_VERIFY_SENT_DT = CURRENT_DATE,
+		EMAIL_VERIFIED_DT = NULL,
+
+		LOGIN_FAIL_CNT = 0,
+		LOGIN_LOCK_UNTIL_DT = NULL,
+		LAST_LOGIN_DT = NULL,
+		LAST_LOGIN_IP = NULL,
+		PWD_RESET_TOKEN_HASH = NULL,
+		PWD_RESET_EXPIRES_DT = NULL,
+
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'N'
+	</update>
+
+	<!-- 링크 클릭 인증: 토큰해시 + 만료 + 아직 미인증 조건 -->
+	<update id="verifyEmailByTokenHash" parameterType="string">
+		UPDATE TB_USER
+		SET EMAIL_VERIFIED_YN='Y',
+		EMAIL_VERIFIED_DT=CURRENT_DATE,
+		EMAIL_VERIFY_TOKEN_HASH=NULL,
+		EMAIL_VERIFY_EXPIRES_DT=NULL,
+		UPD_DT=CURRENT_DATE
+		WHERE EMAIL_VERIFY_TOKEN_HASH = #{tokenHash}
+		AND EMAIL_VERIFIED_YN='N'
+		AND EMAIL_VERIFY_EXPIRES_DT >= CURRENT_DATE
+	</update>
+
+	<update id="updateVerifyTokenByEmailHash" parameterType="UserVO">
+		UPDATE TB_USER
+		SET EMAIL_VERIFY_TOKEN_HASH = #{emailVerifyTokenHash},
+		EMAIL_VERIFY_EXPIRES_DT = CURRENT_DATE + (30/1440),
+		EMAIL_VERIFY_SENT_DT =CURRENT_DATE,
+		UPD_DT = CURRENT_DATE
+		WHERE EMAIL_HASH = #{emailHash}
+		AND EMAIL_VERIFIED_YN = 'N'
+		AND USE_YN = 'Y'
+	</update>
+
+	<!-- ========================= -->
+	<!-- 아이디 중복 체크 -->
+	<!-- ========================= -->
+	<select id="selectUseYnByUserId" parameterType="string"
+		resultType="string">
+		SELECT USE_YN
+		FROM TB_USER
+		WHERE USER_ID = #{userId}
+	</select>
+
+	<!-- ========================= -->
+	<!-- 이메일 중복 체크 -->
+	<!-- EMAIL_HASH 기준 -->
+	<!-- ========================= -->
+	<select id="countByEmailHash" parameterType="string"
+		resultType="int">
+		SELECT COUNT(1)
+		FROM TB_USER
+		WHERE EMAIL_HASH = #{emailHash}
+		AND USE_YN = 'Y'
+		AND EMAIL_VERIFIED_YN = 'Y'
+	</select>
+
+	<select id="selectLoginUserById" parameterType="string"
+		resultType="UserVO">
+		SELECT
+		USER_ID AS userId,
+		USER_NAME AS userName,
+		EMAIL_ENC AS emailEnc,
+		EMAIL_HASH AS emailHash,
+		PASSWORD_HASH AS passwordHash,
+		ROLE AS role,
+		USE_YN AS useYn,
+		EMAIL_VERIFIED_YN AS emailVerifiedYn,
+
+		LOGIN_FAIL_CNT AS loginFailCnt,
+		LOGIN_LOCK_UNTIL_DT AS loginLockUntilDt,
+		LAST_LOGIN_DT AS lastLoginDt,
+		LAST_LOGIN_IP AS lastLoginIp
+		FROM TB_USER
+		WHERE USER_ID = #{userId}
+	</select>
+
+	<select id="selectEmailVerifiedYnByEmailHash"
+		parameterType="string" resultType="string">
+		SELECT EMAIL_VERIFIED_YN
+		FROM TB_USER
+		WHERE EMAIL_HASH = #{emailHash}
+		AND USE_YN = 'Y'
+	</select>
+
+	<select id="selectForResendByEmailHash" parameterType="string"
+		resultType="UserVO">
+	  <![CDATA[
+	  SELECT
+	    USER_ID userId,
+	    EMAIL_VERIFIED_YN emailVerifiedYn,
+	    USE_YN useYn,
+	    EMAIL_VERIFY_SENT_DT emailVerifySentDt
+	  FROM TB_USER
+	  WHERE EMAIL_HASH = #{emailHash}
+	    AND EMAIL_VERIFIED_YN = 'N'
+	    AND USE_YN = 'Y'
+	    AND (
+	      EMAIL_VERIFY_SENT_DT IS NULL
+	      OR EMAIL_VERIFY_SENT_DT < CURRENT_DATE - (1/1440)
+	    )
+	  ]]>
+	</select>
+
+	<select id="selectLastVerifySentDtByEmailHash"
+		parameterType="string" resultType="java.util.Date">
+		SELECT EMAIL_VERIFY_SENT_DT
+		FROM TB_USER
+		WHERE EMAIL_HASH = #{emailHash}
+		AND USE_YN = 'Y'
+		AND EMAIL_VERIFIED_YN = 'N'
+	</select>
+
+	<update id="increaseLoginFailAndLock" parameterType="string">
+		UPDATE TB_USER
+		SET LOGIN_FAIL_CNT = NVL(LOGIN_FAIL_CNT,0) + 1,
+		LOGIN_LOCK_UNTIL_DT =
+		CASE
+		WHEN NVL(LOGIN_FAIL_CNT,0) + 1 >= 5 THEN (CURRENT_DATE + (30/1440))
+		ELSE LOGIN_LOCK_UNTIL_DT
+		END,
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+	</update>
+
+	<update id="resetLoginFail" parameterType="string">
+		UPDATE TB_USER
+		SET LOGIN_FAIL_CNT = 0,
+		LOGIN_LOCK_UNTIL_DT = NULL,
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+	</update>
+
+	<update id="updateLastLogin" parameterType="map">
+		UPDATE TB_USER
+		SET LAST_LOGIN_DT = CURRENT_DATE,
+		LAST_LOGIN_IP = #{lastLoginIp},
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+	</update>
+
+	<select id="selectMyPageInfo" parameterType="string"
+		resultType="UserVO">
+		SELECT
+		USER_ID AS userId,
+		USER_NAME AS userName,
+		EMAIL_ENC AS emailEnc,
+		PHONE_ENC AS phoneEnc,
+		ROLE AS role,
+		USE_YN AS useYn,
+		EMAIL_VERIFIED_YN AS emailVerifiedYn,
+		REG_DT AS regDt,
+		LAST_LOGIN_DT AS lastLoginDt,
+		LAST_LOGIN_IP AS lastLoginIp
+		FROM TB_USER
+		WHERE USER_ID = #{userId}
+	</select>
+
+	<select id="selectPasswordHash" parameterType="string"
+		resultType="string">
+		SELECT PASSWORD_HASH
+		FROM TB_USER
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+	</select>
+
+	<update id="updatePasswordHash">
+		UPDATE TB_USER
+		SET PASSWORD_HASH = #{passwordHash},
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+	</update>
+
+	<!-- ========================= -->
+	<!-- 회원 탈퇴 처리 (Soft Delete) -->
+	<!-- 개인정보 "무효화" + 보안 상태 초기화 -->
+	<!-- NOTE: EMAIL_ENC/EMAIL_HASH는 NOT NULL이므로 NULL 대신 무효값으로 덮어씀 -->
+	<!-- ========================= -->
+	<update id="deactivateUser" parameterType="string">
+		UPDATE TB_USER
+		SET USE_YN = 'N',
+		WITHDRAW_DT = CURRENT_DATE,
+		EMAIL_ENC = 'WITHDRAWN:' || RAWTOHEX(DBMS_CRYPTO.RANDOMBYTES(8)),
+		EMAIL_HASH = RAWTOHEX(DBMS_CRYPTO.RANDOMBYTES(32)),
+		PHONE_ENC = NULL,
+		PHONE_HASH = NULL,
+		EMAIL_VERIFIED_YN = 'N',
+		EMAIL_VERIFY_TOKEN_HASH = NULL,
+		EMAIL_VERIFY_EXPIRES_DT = NULL,
+		EMAIL_VERIFY_SENT_DT = NULL,
+		EMAIL_VERIFIED_DT = NULL,
+		LOGIN_FAIL_CNT = 0,
+		LOGIN_LOCK_UNTIL_DT = NULL,
+		LAST_LOGIN_DT = NULL,
+		LAST_LOGIN_IP = NULL,
+		PWD_RESET_TOKEN_HASH = NULL,
+		PWD_RESET_EXPIRES_DT = NULL,
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+	</update>
+
+	<!-- 비밀번호 재설정 토큰 저장 -->
+	<update id="updatePasswordResetToken" parameterType="map">
+		UPDATE TB_USER
+		SET PWD_RESET_TOKEN_HASH = #{tokenHash},
+		PWD_RESET_EXPIRES_DT = #{expireDt},
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+	</update>
+
+	<!-- 비밀번호 재설정 토큰으로 사용자 조회 (토큰 해시 매칭) -->
+	<select id="selectByPwdResetTokenHash" parameterType="string"
+		resultType="UserVO">
+	  <![CDATA[
+	  SELECT
+	    USER_ID              AS userId,
+	    EMAIL_ENC            AS emailEnc,
+	    EMAIL_HASH           AS emailHash,
+	    USE_YN               AS useYn,
+	    PWD_RESET_EXPIRES_DT AS pwdResetExpiresDt
+	  FROM TB_USER
+	  WHERE PWD_RESET_TOKEN_HASH = #{tokenHash}
+	    AND USE_YN = 'Y'
+	  ]]>
+	</select>
+
+	<!-- 비밀번호 변경 (사용중 계정만) -->
+	<update id="updatePasswordHashByUserId" parameterType="map">
+		UPDATE TB_USER
+		SET PASSWORD_HASH = #{passwordHash},
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+	</update>
+
+	<!-- 비밀번호 재설정 토큰 초기화 -->
+	<update id="clearPasswordResetTokenByUserId"
+		parameterType="string">
+		UPDATE TB_USER
+		SET PWD_RESET_TOKEN_HASH = NULL,
+		PWD_RESET_EXPIRES_DT = NULL,
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+	</update>
+
+	<!-- 로그인 실패 로그 쌓기 -->
+	<insert id="insertLoginFailLog" parameterType="LoginFailLogVO">
+		INSERT INTO TB_LOGIN_FAIL_LOG (
+		LOG_ID,
+		USER_ID,
+		TRY_USER_ID,
+		FAIL_REASON,
+		IP_ADDR,
+		USER_AGENT,
+		REG_DT
+		) VALUES (
+		SEQ_TB_LOGIN_FAIL_LOG.NEXTVAL,
+		#{userId, jdbcType=VARCHAR},
+		#{tryUserId},
+		#{failReason},
+		#{ipAddr},
+		#{userAgent},
+		CURRENT_DATE
+		)
+	</insert>
+
+	<!-- 아이디 조회 (활성 + 이메일인증) -->
+	<select id="selectUserIdByEmailHash" parameterType="string"
+		resultType="string">
+		SELECT USER_ID
+		FROM TB_USER
+		WHERE EMAIL_HASH = #{emailHash}
+		AND USE_YN = 'Y'
+		AND EMAIL_VERIFIED_YN = 'Y'
+	</select>
+
+	<!-- 아이디로 이메일 조회 -->
+	<select id="selectEmailEncByUserId" parameterType="string"
+		resultType="string">
+		SELECT EMAIL_ENC
+		FROM TB_USER
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+		AND EMAIL_ENC IS NOT NULL
+	</select>
+
+	<select id="selectEmailHashByUserId" parameterType="string"
+		resultType="string">
+		SELECT EMAIL_HASH
+		FROM TB_USER
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+		AND EMAIL_HASH IS NOT NULL
+	</select>
+</mapper>

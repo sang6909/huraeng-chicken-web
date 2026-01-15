@@ -1,0 +1,736 @@
+@charset "UTF-8";
+
+/* =========================
+   BOARD (공지/Q&A/리뷰 공통)
+========================= */
+
+.hr-board { padding: 36px 0 64px; }
+.hr-board .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+
+/* Head (메인 톤 맞춤: kicker/h2/p) */
+.board-head { margin-bottom: 18px; }
+.board-head .kicker { letter-spacing: .18em; font-weight: 900; font-size: 12px; opacity: .75; }
+.board-head .h2 { margin: 8px 0 6px; font-size: 28px; font-weight: 900; }
+.board-head .p { margin: 0; opacity: .78; line-height: 1.6; }
+
+/* Card */
+.board-card {
+  margin-top: 14px;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0,0,0,.06);
+  overflow: hidden;
+}
+
+/* Meta row */
+.board-meta {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+  background: rgba(0,0,0,.015);
+}
+.board-meta__left { font-size: 14px; opacity: .85; }
+.board-meta__left b { font-weight: 900; }
+
+.board-size { margin: 0; }
+.board-size__select{
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,.12);
+  background: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  outline: none;
+}
+
+/* Table */
+.board-table { width: 100%; overflow:auto; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td {
+  padding: 14px 14px;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+  text-align: left;
+  vertical-align: middle;
+  font-size: 14px;
+}
+.tbl thead th { background: rgba(0,0,0,.02); font-weight: 900; }
+.tbl .col-no { width: 88px; }
+.tbl .col-date { width: 140px; }
+.tbl .col-hit { width: 90px; text-align: right; }
+.tbl td.hit { text-align: right; opacity: .85; }
+.tbl td.no { opacity: .9; }
+
+.tbl tr.row:hover td { background: rgba(0,0,0,.015); }
+.tbl tr.is-notice td { background: rgba(0,0,0,.02); }
+.tbl tr.is-notice:hover td { background: rgba(0,0,0,.03); }
+
+.title__link{
+  display:inline-block;
+  color:#111;
+  font-weight: 900;
+  text-decoration: none;
+}
+.title__link:hover { text-decoration: underline; }
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  border: 1px solid rgba(0,0,0,.12);
+  background: rgba(0,0,0,.04);
+}
+.badge--notice{
+  border-color: rgba(255, 153, 0, .45);
+  background: rgba(255, 153, 0, .14);
+}
+
+/* Empty */
+.tbl td.empty { padding: 34px 16px; text-align:center; }
+.empty-box__title{ font-weight: 900; font-size: 15px; }
+.empty-box__desc{ margin-top: 6px; opacity: .7; font-size: 13px; }
+
+/* Pager */
+.board-pager{
+  padding: 16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap: 10px;
+}
+.pg{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,.12);
+  background: #fff;
+  color:#111;
+  text-decoration:none;
+  font-weight: 900;
+  font-size: 13px;
+  user-select:none;
+}
+.pg:hover { background: rgba(0,0,0,.03); }
+.pg.is-current{
+  background: rgba(0,0,0,.07);
+  border-color: rgba(0,0,0,.16);
+}
+.pg--nav{ padding: 0 14px; }
+.pg.is-disabled{
+  pointer-events:none;
+  opacity: .45;
+}
+.pg-num{
+  display:flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content:center;
+}
+
+/* Post (detail) */
+.post{
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 18px;
+  background:#fff;
+  box-shadow: 0 10px 24px rgba(0,0,0,.06);
+  overflow:hidden;
+}
+.post-head{
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+  background: rgba(0,0,0,.015);
+}
+.post-title{
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.post-meta{
+  display:flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  opacity: .78;
+  font-size: 13px;
+}
+.post-meta__item{ display:inline-flex; align-items:center; gap: 8px; }
+.dot{
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(0,0,0,.45);
+  display:inline-block;
+}
+.post-body{
+  padding: 18px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+.post-foot{
+  padding: 14px 18px 18px;
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap: 10px; /* ✅ 버튼 간격 */
+}
+.post-foot form{
+  margin: 0;
+  display:inline-flex; /* ✅ 삭제 form이 flex 흐름 깨지지 않게 */
+}
+
+/* Alert */
+.board-alert{
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(0,0,0,.1);
+  background: rgba(0,0,0,.02);
+  margin-bottom: 14px;
+}
+.board-alert__title{ font-weight: 900; margin-bottom: 6px; }
+.board-alert__desc{ opacity: .8; }
+.board-alert--error{
+  border-color: rgba(255,0,0,.18);
+  background: rgba(255,0,0,.05);
+}
+
+/* Button (간단 공용) */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,.12);
+  background: #111;
+  text-decoration:none;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn:hover{ opacity: .92; }
+
+.btn--ghost{
+  background:#fff;
+}
+
+/* a 태그여도 버튼 색 고정 */
+.btn,
+.btn:visited,
+.btn:hover,
+.btn:active,
+.btn:focus{
+  color: #fff;
+}
+
+.btn--ghost,
+.btn--ghost:visited,
+.btn--ghost:hover,
+.btn--ghost:active,
+.btn--ghost:focus{
+  color: #111;
+}
+
+.btn--danger,
+.btn--danger:visited,
+.btn--danger:hover,
+.btn--danger:active,
+.btn--danger:focus{
+  color: #fff;
+}
+
+.btn--danger{ background:#e11; border-color:rgba(0,0,0,.12); color:#fff; }
+.btn--danger:hover{ opacity:.92; }
+
+/* 게시판 상단 액션 영역 */
+.board-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+/* 글쓰기 버튼 */
+.board-actions .btn-write {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .15s ease, transform .15s ease;
+}
+.board-actions .btn-write:hover {
+  background: #000;
+  transform: translateY(-1px);
+}
+
+/* =========================
+   Write form
+========================= */
+.post-form .form-row{ margin-bottom: 14px; }
+.post-form .form-label{
+  display:block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  opacity: .85;
+}
+.post-form .form-input{
+  width: 80%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,.14);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.post-form .form-input::placeholder{ opacity: .55; font-weight: 700; }
+.post-form .form-input:focus{
+  border-color: rgba(0,0,0,.32);
+  box-shadow: 0 0 0 4px rgba(0,0,0,.06);
+}
+
+/* 에디터랑 다음 섹션(첨부파일) 너무 붙지 않게 */
+#editor{ margin-top: 8px; }
+.post-form .form-row + .form-row{ margin-top: 16px; } /* 행 간격 */
+
+/* =========================
+   File uploader (write form)
+========================= */
+.file-uploader{
+  margin-top: 6px;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 14px;
+  padding: 12px;
+  background: rgba(0,0,0,.015);
+}
+
+.file-uploader__top{
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.file-uploader__input{ display:none; }
+
+.file-uploader__btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,.12);
+  background: #fff;
+  color:#111;
+  font-weight: 900;
+  font-size: 13px;
+  cursor:pointer;
+  user-select:none;
+}
+.file-uploader__btn:hover{ background: rgba(0,0,0,.03); }
+
+.file-uploader__hint{
+  font-size: 12px;
+  opacity: .75;
+  line-height: 1.4;
+}
+
+/* dropzone */
+.file-uploader__list{
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.file-uploader__list.is-dropzone{
+  border: 1px dashed rgba(0,0,0,.18);
+  border-radius: 14px;
+  padding: 12px;
+  background: rgba(255,255,255,.7);
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  min-height: 56px;
+}
+
+.file-uploader__list.is-dropzone.is-over{
+  border-color: rgba(0,0,0,.35);
+  background: rgba(0,0,0,.03);
+  transform: translateY(-1px);
+}
+
+.file-uploader__empty{
+  font-size: 13px;
+  opacity: .8;
+}
+
+.file-uploader__item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,.08);
+  background: #fff;
+}
+
+.file-uploader__left{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.file-uploader__name{
+  font-weight: 800;
+  font-size: 13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.file-uploader__meta{ font-size: 12px; opacity: .7; flex: 0 0 auto; }
+
+.file-uploader__remove{
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,.12);
+  background: #fff;
+  color:#111;
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 900;
+  cursor:pointer;
+}
+.file-uploader__remove:hover{ background: rgba(0,0,0,.03); }
+
+/* ✅ 기존 첨부파일 “삭제 예정” 표시(수정폼에서 X 토글용) */
+.file-uploader__item.is-delete{
+  opacity: .65;
+  background: rgba(255, 0, 0, .04);
+  border-color: rgba(255, 0, 0, .18);
+}
+.file-uploader__item.is-delete .file-uploader__name{
+  text-decoration: line-through;
+}
+.file-uploader__item.is-delete .file-uploader__remove{
+  background: #e11;
+  color: #fff;
+  border-color: rgba(0,0,0,.12);
+}
+
+/* =========================
+   Attachments (detail)
+========================= */
+.post-files{
+  margin-top: 12px;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0,0,0,.04);
+  overflow:hidden;
+}
+
+.post-files__title{
+  padding: 12px 14px;
+  font-weight: 900;
+  background: rgba(0,0,0,.015);
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+.file-list{
+  list-style:none;
+  margin: 0;
+  padding: 10px 12px;
+  display:grid;
+  gap: 8px;
+}
+
+.file-list__item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 12px;
+  background: rgba(0,0,0,.01);
+}
+
+.file-list__link{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+  text-decoration:none;
+  color:#111;
+  font-weight: 900;
+  min-width: 0;
+}
+
+.file-name{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.file-meta{
+  font-size: 12px;
+  opacity: .7;
+  flex: 0 0 auto;
+}
+
+.file-ic{
+  font-size: 16px;
+  opacity: .9;
+  flex: 0 0 auto;
+}
+.file-list__link:hover .file-ic{ opacity: 1; }
+
+.btn.is-current{
+  background: rgba(0,0,0,.07);
+  border-color: rgba(0,0,0,.16);
+}
+
+/* QNA 답변 폼만 레이아웃 보정 */
+.qna-answerForm .form-row{
+  display: flex;
+  flex-direction: column;   /* 라벨 위, textarea 아래 */
+  gap: 8px;
+}
+
+.qna-answerForm .form-label{
+  width: auto;              /* 공용에서 width 고정돼 있으면 풀어줌 */
+  margin: 0;
+}
+
+.qna-answerForm .form-input{
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.qna-answerForm textarea.form-input{
+  min-height: 140px;        /* inline height 있어도 OK */
+  resize: vertical;
+}
+
+/* 버튼 오른쪽 정렬 (post-foot이 다른 곳에도 쓰이면 범위 한정) */
+.qna-answerForm .post-foot{
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 상태 뱃지 공통 */
+.badge-status{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+  border:1px solid transparent;
+  line-height:1;
+}
+
+/* 답변대기 */
+.badge-status.is-wait{
+  background:#f5f5f5;
+  border-color:#e5e5e5;
+  color:#555;
+}
+
+/* 답변완료 (은은한 완료감) */
+.badge-status.is-done{
+  background:#eaf7ef;   /* 연한 민트 */
+  border-color:#bfe6cc;
+  color:#1f7a3a;
+}
+
+/* =========================
+   FAQ Accordion (dedicated)
+========================= */
+.faq-acc{
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+.faq-item{
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.faq-q{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  background: transparent;
+  border: 0;
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.faq-q__text{
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1.45;
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}
+
+.faq-q__icon{
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.12);
+  background: rgba(0,0,0,.03);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  flex: 0 0 auto;
+  
+}
+
+/* FAQ 답변 영역 */
+.faq-a{
+  	display: none;
+  border-top: 1px solid rgba(0,0,0,.06);
+  padding: 12px 0 14px;     /* ✅ 좌우 패딩 제거 */
+}
+
+/* FAQ 답변 텍스트 */
+.faq-a__text{
+  white-space: pre-wrap;
+  line-height: 1.75;
+  font-size: 14px;
+  opacity: .92;
+
+  padding-left: 28px;      /* ✅ 필요하면 여기서만 조절 */
+  position: relative;
+  padding-right: 14px;
+  margin: 0;
+  text-indent: 0;          /* ✅ A. 들여쓰기 방지 */
+}
+
+.faq-item.is-open .faq-q__icon{
+  transform: rotate(45deg);
+}
+
+.faq-admin{
+  margin-top: 10px;
+  margin-right : 10px;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.faq-admin form{ margin: 0; }
+
+.qna-answerForm textarea {
+  width: 100%;
+  min-height: 160px;          /* 높이도 살짝 증가 */
+  padding: 16px 18px;
+
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fff;           /* ✅ 흰색 */
+
+  font-size: 15px;
+  line-height: 1.7;
+  color: #333;
+
+  resize: vertical;
+}
+.qna-answerForm textarea::placeholder {
+  color: #aaa;
+}
+.qna-answerForm textarea:focus {
+  outline: none;
+  border-color: #ff6b00;      /* 후랭크 치킨 포인트 컬러 */
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.15);
+  background: #fff;
+}
+/* Responsive */
+@media (max-width: 980px){
+  .board-head .h2{ font-size: 24px; }
+  .tbl .col-date{ width: 110px; }
+  .tbl .col-no{ width: 74px; }
+  .tbl th, .tbl td{ padding: 12px 10px; }
+  .pg{ height: 36px; min-width: 36px; border-radius: 11px; }
+}
+/* =========================
+   (PATCH) 모바일 공지 리스트 제목 세로쪼개짐/가로폭 튐 해결
+   - 전역 word-break/break-all/overflow-wrap 영향 강제 차단
+========================= */
+
+/* 테이블 레이아웃을 고정(fixed)으로 만들지 말고 자동으로 */
+.tbl{
+  table-layout: auto !important;
+}
+
+/* 제목/링크가 한 글자씩 쪼개지지 않게 강제 */
+.tbl td.title,
+.tbl td.title *{
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  word-wrap: normal !important;
+}
+
+/* 링크는 블록으로 해서 폭 계산 안정화 */
+.title__link{
+  display: block;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+/* iOS에서 select 터치 시 화면 확대 방지(16px 미만이면 자동 확대됨) */
+.board-size__select{
+  font-size: 16px;
+}
+
+/* 모바일에서는 불필요한 컬럼 숨겨서 폭을 줄이고 안정화 */
+@media (max-width: 768px){
+  /* 번호/조회 숨김 */
+  .tbl .col-no,
+  .tbl .col-hit,
+  .tbl td.no,
+  .tbl td.hit{
+    display:none;
+  }
+
+  /* 날짜는 조금만 */
+  .tbl .col-date{ width: 110px; }
+
+  /* 패딩 조금 줄임 */
+  .tbl th, .tbl td{ padding: 12px 10px; }
+}

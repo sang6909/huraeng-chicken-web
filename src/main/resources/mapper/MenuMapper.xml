@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="egovframework.hoprestaurant.mapper.MenuMapper">
+
+	<select id="selectMenuList" parameterType="map"
+		resultType="MenuVO">
+		SELECT
+		m.MENU_ID AS menuId,
+		m.CATEGORY_ID AS categoryId,
+		c.CATEGORY_NAME AS categoryName,
+		m.MENU_NAME AS menuName,
+		m.MENU_PRICE AS menuPrice,
+		m.MARKET_PRICE_YN AS marketPriceYn,
+		m.PRICE_TEXT AS priceText,
+		m.MENU_DESC AS menuDesc,
+		m.IMG_PATH AS imgPath,
+		m.SOLDOUT_YN AS soldoutYn
+		FROM ADMIN.MENU m
+		JOIN ADMIN.MENU_CATEGORY c
+		ON c.CATEGORY_ID = m.CATEGORY_ID
+		AND c.USE_YN = 'Y'
+		WHERE m.DEL_YN = 'N'
+		AND m.USE_YN = 'Y'
+		AND m.VISIBLE_YN = 'Y'
+		<if test="categoryId != null">
+			AND m.CATEGORY_ID = #{categoryId}
+		</if>
+		ORDER BY m.SORT_NO ASC, m.MENU_ID DESC
+	</select>
+
+	<select id="selectMenuPreviewList" parameterType="map"
+		resultType="MenuVO">
+		SELECT
+		m.MENU_ID AS menuId,
+		m.CATEGORY_ID AS categoryId,
+		c.CATEGORY_NAME AS categoryName,
+		m.MENU_NAME AS menuName,
+		m.MENU_PRICE AS menuPrice,
+		m.MARKET_PRICE_YN AS marketPriceYn,
+		m.PRICE_TEXT AS priceText,
+		m.MENU_DESC AS menuDesc,
+		m.IMG_PATH AS imgPath,
+		m.SOLDOUT_YN AS soldoutYn
+		FROM ADMIN.MENU m
+		JOIN ADMIN.MENU_CATEGORY c
+		ON c.CATEGORY_ID = m.CATEGORY_ID
+		AND c.USE_YN = 'Y'
+		WHERE m.DEL_YN = 'N'
+		AND m.USE_YN = 'Y'
+		AND m.VISIBLE_YN = 'Y'
+		AND m.SIGNATURE_YN = 'Y'
+		<if test="excludeSoldout != null and excludeSoldout == 'Y'">
+			AND m.SOLDOUT_YN = 'N'
+		</if>
+		ORDER BY m.SORT_NO ASC, m.MENU_ID DESC
+		FETCH FIRST 4 ROWS ONLY
+	</select>
+
+
+	<!-- 카테고리 탭 목록 -->
+	<select id="selectMenuCategoryList" resultType="MenuCategoryVO">
+		SELECT
+		CATEGORY_ID AS categoryId,
+		CATEGORY_NAME AS categoryName
+		FROM ADMIN.MENU_CATEGORY
+		WHERE USE_YN = 'Y'
+		ORDER BY SORT_NO ASC, CATEGORY_ID ASC
+	</select>
+
+
+</mapper>

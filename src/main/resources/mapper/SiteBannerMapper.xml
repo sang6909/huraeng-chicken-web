@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="egovframework.hoprestaurant.mapper.SiteBannerMapper">
+
+	<select id="selectLiveBanner" resultType="SiteBannerVO">
+	  <![CDATA[
+	  SELECT *
+	  FROM (
+	    SELECT
+	      BANNER_ID    AS bannerId,
+	      TITLE        AS title,
+	      MESSAGE      AS message,
+	      LINK_URL     AS linkUrl,
+	      LINK_TARGET  AS linkTarget,
+	      TO_CHAR(START_AT, 'YYYY-MM-DD') AS startAt,
+	      TO_CHAR(END_AT,   'YYYY-MM-DD') AS endAt,
+	      ACTIVE_YN    AS activeYn,
+	      SORT_NO      AS sortNo,
+	      DEL_YN       AS delYn,
+	      TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI') AS createdAt,
+	      TO_CHAR(UPDATED_AT, 'YYYY-MM-DD HH24:MI') AS updatedAt
+	    FROM ADMIN.SITE_BANNER
+	    WHERE DEL_YN='N'
+	      AND ACTIVE_YN='Y'
+	      AND (START_AT IS NULL OR TRUNC(START_AT) <= TRUNC(CURRENT_DATE))
+	      AND (END_AT   IS NULL OR TRUNC(END_AT)   >= TRUNC(CURRENT_DATE))
+	    ORDER BY
+	      SORT_NO ASC,
+	      NVL(TRUNC(START_AT), DATE '1900-01-01') DESC,
+	      BANNER_ID DESC
+	  )
+	  WHERE ROWNUM = 1
+	  ]]>
+	</select>
+
+	<select id="selectBannerList" resultType="SiteBannerVO">
+    <![CDATA[
+    SELECT
+      BANNER_ID    AS bannerId,
+      TITLE        AS title,
+      MESSAGE      AS message,
+      LINK_URL     AS linkUrl,
+      LINK_TARGET  AS linkTarget,
+      TO_CHAR(START_AT, 'YYYY-MM-DD') AS startAt,
+      TO_CHAR(END_AT,   'YYYY-MM-DD') AS endAt,
+      ACTIVE_YN    AS activeYn,
+      SORT_NO      AS sortNo,
+      DEL_YN       AS delYn,
+      TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI') AS createdAt,
+      TO_CHAR(UPDATED_AT, 'YYYY-MM-DD HH24:MI') AS updatedAt
+    FROM ADMIN.SITE_BANNER
+    WHERE DEL_YN='N'
+	ORDER BY
+	  ACTIVE_YN DESC,
+	  SORT_NO ASC,
+	  BANNER_ID DESC
+    ]]>
+	</select>
+
+	<select id="selectBannerById" parameterType="long"
+		resultType="SiteBannerVO">
+    <![CDATA[
+    SELECT
+      BANNER_ID    AS bannerId,
+      TITLE        AS title,
+      MESSAGE      AS message,
+      LINK_URL     AS linkUrl,
+      LINK_TARGET  AS linkTarget,
+      TO_CHAR(START_AT, 'YYYY-MM-DD') AS startAt,
+      TO_CHAR(END_AT,   'YYYY-MM-DD') AS endAt,
+      ACTIVE_YN    AS activeYn,
+      SORT_NO      AS sortNo
+    FROM ADMIN.SITE_BANNER
+    WHERE BANNER_ID = #{bannerId}
+      AND DEL_YN='N'
+    ]]>
+	</select>
+
+	<insert id="insertBanner" parameterType="SiteBannerVO">
+		INSERT INTO ADMIN.SITE_BANNER (
+		BANNER_ID, TITLE, MESSAGE,
+		LINK_URL, LINK_TARGET,
+		START_AT, END_AT,
+		ACTIVE_YN, SORT_NO, DEL_YN,
+		CREATED_AT, UPDATED_AT
+		) VALUES (
+		ADMIN.SEQ_BANNER_ID.NEXTVAL,
+		#{title, jdbcType=VARCHAR}, #{message, jdbcType=VARCHAR},
+		#{linkUrl, jdbcType=VARCHAR}, #{linkTarget, jdbcType=VARCHAR},
+		<choose>
+			<when test="startAt != null and startAt != ''">TO_DATE(#{startAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+			</when>
+			<otherwise>NULL</otherwise>
+		</choose>
+		,
+		<choose>
+			<when test="endAt != null and endAt != ''">TO_DATE(#{endAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+			</when>
+			<otherwise>NULL</otherwise>
+		</choose>
+		,
+		#{activeYn, jdbcType=VARCHAR}, #{sortNo, jdbcType=VARCHAR}, 'N',
+		CURRENT_DATE, CURRENT_DATE
+		)
+	</insert>
+
+	<update id="updateBanner" parameterType="SiteBannerVO">
+		UPDATE ADMIN.SITE_BANNER
+		SET TITLE = #{title, jdbcType=VARCHAR},
+		MESSAGE = #{message, jdbcType=VARCHAR},
+		LINK_URL = #{linkUrl, jdbcType=VARCHAR},
+		LINK_TARGET = #{linkTarget, jdbcType=VARCHAR},
+		START_AT =
+		<choose>
+			<when test="startAt != null and startAt != ''">TO_DATE(#{startAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+			</when>
+			<otherwise>NULL</otherwise>
+		</choose>
+		,
+		END_AT =
+		<choose>
+			<when test="endAt != null and endAt != ''">TO_DATE(#{endAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+			</when>
+			<otherwise>NULL</otherwise>
+		</choose>
+		,
+		ACTIVE_YN = #{activeYn, jdbcType=VARCHAR},
+		SORT_NO = #{sortNo, jdbcType=VARCHAR},
+		UPDATED_AT = CURRENT_DATE
+		WHERE BANNER_ID = #{bannerId, jdbcType=VARCHAR}
+		AND DEL_YN='N'
+	</update>
+
+	<update id="deleteBanner" parameterType="long">
+		UPDATE ADMIN.SITE_BANNER
+		SET DEL_YN='Y',
+		UPDATED_AT = CURRENT_DATE
+		WHERE BANNER_ID = #{bannerId, jdbcType=VARCHAR}
+	</update>
+
+</mapper>

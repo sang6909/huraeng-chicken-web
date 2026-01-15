@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.hoprestaurant.mapper.AdminUserMapper">
+
+  <!-- =========================
+       공통 WHERE 조건
+       (NULL 가능 파라미터는 jdbcType 명시)
+  ========================= -->
+  <sql id="userWhere">
+    WHERE 1=1
+    <if test="role != null and role != ''">
+      AND u.ROLE = #{role, jdbcType=VARCHAR}
+    </if>
+    <if test="useYn != null and useYn != ''">
+      AND u.USE_YN = #{useYn, jdbcType=VARCHAR}
+    </if>
+    <if test="q != null and q != ''">
+      AND (
+           u.USER_ID LIKE '%' || #{q, jdbcType=VARCHAR} || '%'
+        OR u.USER_NAME LIKE '%' || #{q, jdbcType=VARCHAR} || '%'
+      )
+    </if>
+  </sql>
+
+  <!-- =========================
+       회원 수 조회
+  ========================= -->
+  <select id="selectAdminUserCount"
+          parameterType="map"
+          resultType="int">
+    SELECT COUNT(*)
+    FROM ADMIN.TB_USER u
+    <include refid="userWhere"/>
+  </select>
+
+  <!-- =========================
+       회원 목록 조회 (Oracle 페이징: ROW_NUMBER)
+  ========================= -->
+  <select id="selectAdminUserList"
+          parameterType="map"
+          resultType="AdminUserVO">
+
+    SELECT *
+    FROM (
+      SELECT
+        u.USER_ID             AS userId,
+        u.USER_NAME           AS userName,
+        u.ROLE                AS role,
+        u.USE_YN              AS useYn,
+        u.EMAIL_VERIFIED_YN   AS emailVerifiedYn,
+        u.REG_DT              AS regDt,
+        u.LAST_LOGIN_DT       AS lastLoginDt,
+        u.LAST_LOGIN_IP       AS lastLoginIp,
+        u.LOGIN_FAIL_CNT      AS loginFailCnt,
+        u.LOGIN_LOCK_UNTIL_DT AS loginLockUntilDt,
+        ROW_NUMBER() OVER (ORDER BY u.REG_DT DESC) AS rn
+      FROM ADMIN.TB_USER u
+      <include refid="userWhere"/>
+    )
+    WHERE rn BETWEEN ( (#{page} - 1) * #{size} + 1 )
+                  AND ( #{page} * #{size} )
+    ORDER BY rn
+
+  </select>
+
+  <!-- =========================
+       권한 변경
+  ========================= -->
+  <update id="updateUserRole">
+    UPDATE ADMIN.TB_USER
+       SET ROLE   = #{role, jdbcType=VARCHAR},
+           UPD_DT = CURRENT_DATE
+     WHERE USER_ID = #{userId, jdbcType=VARCHAR}
+  </update>
+
+  <!-- =========================
+       사용 여부 변경 (탈퇴/복구)
+  ========================= -->
+  <update id="updateUserUseYn">
+    UPDATE ADMIN.TB_USER
+       SET USE_YN      = #{useYn, jdbcType=VARCHAR},
+           WITHDRAW_DT = CASE
+                           WHEN #{useYn, jdbcType=VARCHAR} = 'N' THEN CURRENT_DATE
+                           ELSE NULL
+                         END,
+           UPD_DT      = CURRENT_DATE
+     WHERE USER_ID = #{userId, jdbcType=VARCHAR}
+  </update>
+
+  <!-- =========================
+       로그인 잠금 해제
+  ========================= -->
+  <update id="unlockUser">
+    UPDATE ADMIN.TB_USER
+       SET LOGIN_FAIL_CNT      = 0,
+           LOGIN_LOCK_UNTIL_DT = NULL,
+           UPD_DT              = CURRENT_DATE
+     WHERE USER_ID = #{userId, jdbcType=VARCHAR}
+  </update>
+
+</mapper>

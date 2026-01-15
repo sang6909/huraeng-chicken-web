@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="egovframework.hoprestaurant.mapper.HolidayMapper">
+
+	<!-- 다음 휴무 1건 -->
+	<select id="selectNextHoliday" resultType="HolidayVO">
+    <![CDATA[
+    SELECT
+      HOLIDAY_ID            AS holidayId,
+      TRUNC(HOLIDAY_DATE)   AS holidayDate,
+      HOLIDAY_TYPE          AS holidayType,
+      NVL(TITLE, '휴무')    AS title,
+      MEMO                  AS memo,
+      USE_YN                AS useYn,
+      REG_ID                AS regId,
+      REG_DT                AS regDt,
+      UPD_ID                AS updId,
+      UPD_DT                AS updDt
+    FROM (
+      SELECT *
+      FROM ADMIN.TB_HOLIDAY
+      WHERE USE_YN = 'Y'
+        AND TRUNC(HOLIDAY_DATE) >= TRUNC(CURRENT_DATE)
+      ORDER BY HOLIDAY_DATE ASC
+    )
+    WHERE ROWNUM = 1
+    ]]>
+	</select>
+
+	<!-- 달력 표시용: yyyy-mm-dd 문자열 리스트 -->
+	<select id="selectHolidayYmdListByMonth" parameterType="string"
+		resultType="string">
+    <![CDATA[
+    SELECT TO_CHAR(TRUNC(HOLIDAY_DATE), 'YYYY-MM-DD') AS ymd
+    FROM ADMIN.TB_HOLIDAY
+    WHERE USE_YN = 'Y'
+      AND TO_CHAR(HOLIDAY_DATE, 'YYYY-MM') = #{ym, jdbcType=VARCHAR}
+    ORDER BY HOLIDAY_DATE ASC
+    ]]>
+	</select>
+
+	<!-- 월별 휴무 상세 리스트 -->
+	<select id="selectHolidayListByMonth" parameterType="string"
+		resultType="HolidayVO">
+    <![CDATA[
+    SELECT
+      HOLIDAY_ID            AS holidayId,
+      TRUNC(HOLIDAY_DATE)   AS holidayDate,
+      HOLIDAY_TYPE          AS holidayType,
+      NVL(TITLE, '휴무')    AS title,
+      MEMO                  AS memo,
+      USE_YN                AS useYn
+    FROM ADMIN.TB_HOLIDAY
+    WHERE USE_YN = 'Y'
+      AND TO_CHAR(HOLIDAY_DATE, 'YYYY-MM') = #{ym, jdbcType=VARCHAR}
+    ORDER BY HOLIDAY_DATE ASC
+    ]]>
+	</select>
+
+	<!-- 해당 날짜 휴무 여부 -->
+	<select id="selectClosedYnByYmd" parameterType="map"
+		resultType="string">
+    <![CDATA[
+    SELECT 'Y'
+    FROM ADMIN.TB_HOLIDAY
+    WHERE TRUNC(HOLIDAY_DATE) = TO_DATE(#{ymd, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+      AND USE_YN = 'Y'
+      AND ROWNUM = 1
+    ]]>
+	</select>
+
+	<!-- 휴무 해제: 기록 유지용 USE_YN='N' -->
+	<update id="disableHolidayByYmd" parameterType="map">
+    <![CDATA[
+    UPDATE ADMIN.TB_HOLIDAY
+       SET USE_YN = 'N',
+           UPD_ID = #{adminId, jdbcType=VARCHAR},
+           UPD_DT = CURRENT_DATE
+     WHERE TRUNC(HOLIDAY_DATE) = TO_DATE(#{ymd, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+       AND USE_YN = 'Y'
+    ]]>
+	</update>
+
+	<!-- 휴무 등록/재활성: MERGE로 UPSERT -->
+	<update id="upsertHolidayByYmd" parameterType="map">
+    <![CDATA[
+    MERGE INTO ADMIN.TB_HOLIDAY t
+    USING (
+      SELECT TO_DATE(#{ymd, jdbcType=VARCHAR}, 'YYYY-MM-DD') AS HOLIDAY_DATE
+      FROM DUAL
+    ) s
+    ON (TRUNC(t.HOLIDAY_DATE) = TRUNC(s.HOLIDAY_DATE))
+    WHEN MATCHED THEN
+      UPDATE SET
+        t.USE_YN = 'Y',
+        t.HOLIDAY_TYPE = #{holidayType, jdbcType=VARCHAR},
+        t.TITLE = #{title, jdbcType=VARCHAR},
+        t.MEMO = #{memo, jdbcType=VARCHAR},
+        t.UPD_ID = #{adminId, jdbcType=VARCHAR},
+        t.UPD_DT = CURRENT_DATE
+    WHEN NOT MATCHED THEN
+      INSERT (
+        HOLIDAY_ID,
+        HOLIDAY_DATE,
+        HOLIDAY_TYPE,
+        TITLE,
+        MEMO,
+        USE_YN,
+        REG_ID,
+        REG_DT
+      )
+      VALUES (
+        ADMIN.SEQ_TB_HOLIDAY.NEXTVAL,
+        s.HOLIDAY_DATE,
+        #{holidayType, jdbcType=VARCHAR},
+        #{title, jdbcType=VARCHAR},
+        #{memo, jdbcType=VARCHAR},
+        'Y',
+        #{adminId, jdbcType=VARCHAR},
+        CURRENT_DATE
+      )
+    ]]>
+	</update>
+
+</mapper>
