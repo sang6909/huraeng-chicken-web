@@ -1,45 +1,172 @@
-# 후랭크치킨(호프) 웹사이트 - JSP/Spring/MyBatis
+후랭크치킨 호프 홈페이지 (Huraengk Chicken Web)
 
-후랭크치킨 매장용 웹사이트(사용자 페이지 + 관리자 페이지) 포트폴리오 프로젝트입니다.  
-JSP 기반 화면과 Spring MVC, MyBatis(Oracle)를 사용해 CRUD/운영 기능을 구현했습니다.
+실제 매장 운영을 가정하여 메뉴, 공지, 휴무, 회원, 관리자 기능까지 포함한
+Java 기반 웹 서비스를 직접 설계·구현한 프로젝트입니다.
 
-## 주요 기능
-### 사용자
-- 메뉴 리스트/상세(카드형 UI)
-- 공지 안내(메인 노출)
-- 휴무 달력 조회
-- Q&A 게시판(회원/비회원 작성 흐름)
-- 회원가입/로그인/마이페이지(문의 내역 등)
+단순 화면 구현이 아닌, 실제 운영 환경에서 필요한
+관리자 기능과 보안, 데이터 관리 구조를 중심으로 개발했습니다.
 
-### 관리자
-- 관리자 대시보드
-- 메뉴 관리(등록/수정/노출/품절/이미지 업로드)
-- 카테고리 관리
-- 한줄 공지 관리(기간/링크 포함)
-- 휴무 관리(달력 클릭 등록/해제)
-- 공휴일 관리(연도별 관리/ 공휴일 API 적용)
-- 회원 관리(권한/상태 변경, 로그인 잠금 해제)
+프로젝트 주소
 
-## 기술 스택
-- Java 1.8
-- Spring MVC
-- MyBatis
-- JSP/JSTL, jQuery
-- Oracle DB
+사용자 페이지
+https://huraengk.shop
 
-## 실행 방법(로컬)
-1) Oracle DB 준비 후 스키마/테이블 생성  
-2) `globals.sample.properties`를 복사해 `globals.properties` 생성
-3) `globals.properties`에서 DB 접속 정보/메일 정보/업로드 경로/키 값을 환경에 맞게 설정
-4) Tomcat 실행 후 접속
+관리자 페이지
+/admin 경로 (관리자 권한 필요)
 
-> 보안상 `globals.properties`는 Git에 포함하지 않습니다.
+기술 스택
 
-## 설정 파일
-- `globals.sample.properties` : 샘플(커밋됨)
-- `globals.properties` : 실제 환경 설정(커밋 제외)
+Backend
 
-## 보안/운영 고려사항
-- 관리자 페이지는 로그인/권한(ADMIN) 체크 후 접근 가능
-- 개인정보는 암호화/해시 저장을 고려한 구조(TB_USER)
-- 관리자 회원 목록은 개인정보 최소 노출 원칙으로 상태/권한 중심으로 설계
+Java 8
+
+Spring MVC
+
+MyBatis
+
+Oracle DB (OCI Autonomous DB)
+
+Frontend
+
+JSP / JSTL
+
+JavaScript (Vanilla)
+
+HTML5 / CSS3
+
+Infra / Tool
+
+Apache Tomcat
+
+Git / GitHub
+
+eGovFrame 3.10
+
+주요 기능
+
+회원 / 인증
+
+회원가입 및 이메일 인증
+
+로그인 실패 횟수 기반 계정 잠금
+
+비밀번호 재설정 메일 발송
+
+관리자 / 일반회원 권한 분리
+
+관리자 기능
+
+회원 관리
+· 회원 조회
+· 권한 변경 (USER / ADMIN)
+· 상태 변경 및 잠금 해제
+
+메뉴 관리
+· 카테고리별 메뉴 등록/수정
+· 노출 여부 / 품절 처리
+· 시그니처 메뉴 관리
+
+공지 및 배너
+· 메인 한줄 공지 관리
+· 노출 기간 설정
+
+휴무 관리
+· 매장 휴무일 캘린더 관리
+· 공휴일 자동 등록 (공공 API 연동)
+
+게시판
+
+공지사항 / Q&A 게시판
+
+비회원 Q&A 작성
+
+답변 여부 관리
+
+첨부파일 업로드
+
+보안 및 안정성 설계
+
+비밀번호 단방향 해시 저장
+
+이메일 / 연락처 암호화 + 해시 분리 저장
+
+로그인 실패 로그 기록
+
+Q&A 도배 방지 (IP 해시 기반)
+
+Soft Delete 정책 적용 (USE_YN / DEL_YN)
+
+DB 설계
+
+20여 개 테이블 직접 설계
+
+모든 테이블 및 컬럼에 COMMENT 작성
+
+소프트 삭제 및 이력 보존 구조
+
+날짜 컬럼 CURRENT_DATE 기준 통일
+
+DB 스크립트 위치
+/db/ddl.sql
+
+실행 방법
+
+환경 설정
+
+globals.sample.properties 파일을 참고하여
+globals.properties 파일을 생성 후 DB 정보를 설정합니다.
+
+Globals.DriverClassName=
+Globals.Url=
+Globals.UserName=
+Globals.Password=
+
+※ 실제 정보는 Git에 포함되지 않습니다.
+
+데이터베이스
+
+Oracle DB 사용
+
+/db/ddl.sql 실행
+
+실행
+
+Apache Tomcat 8.5 이상
+
+Context Path: /hoprestaurant
+
+프로젝트 구조
+
+hoprestaurant
+├─ src
+├─ db
+│ └─ ddl.sql
+├─ README.md
+├─ pom.xml
+
+프로젝트 목적
+
+실제 매장 운영 기준의 웹 서비스 설계 경험
+
+관리자 관점의 기능 및 보안 고려
+
+CRUD를 넘어선 운영 및 유지보수 관점 개발
+
+개발자
+
+이름: 윤상권
+GitHub: https://github.com/sang6909
+
+참고 사항
+
+포트폴리오 목적의 프로젝트입니다.
+
+민감 정보는 샘플 파일로 대체되어 있습니다.
+
+다음 단계 (선택)
+
+관리자 및 사용자 화면 스크린샷 추가
+
+면접용 프로젝트 설명 멘트 정리
+
+이력서 프로젝트 요약 문구 작성
