@@ -70,8 +70,8 @@
 
             <td><c:out value="${u.emailVerifiedYn}"/></td>
 
-            <td><fmt:formatDate value="${u.regDt}" pattern="yyyy-MM-dd"/></td>
-            <td><fmt:formatDate value="${u.lastLoginDt}" pattern="yyyy-MM-dd HH:mm"/></td>
+            <td><fmt:formatDate value="${u.regDt}" pattern="yyyy-MM-dd" timeZone="Asia/Seoul"/></td>
+            <td><fmt:formatDate value="${u.lastLoginDt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul"/></td>
 
             <td>
               <c:choose>
