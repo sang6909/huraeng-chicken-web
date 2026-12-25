@@ -204,6 +204,13 @@
 				생성)</div>
 			<div class="card-link__cta">바로가기 →</div>
 		</a>
+		<!-- 6) 메인 팝업 관리(제철 메뉴/이벤트) -->
+		<a class="card-link mgt15"
+			href="<c:url value='/admin/popup/list.do'/>">
+			<div class="card-link__title">메인 팝업 관리</div>
+			<div class="card-link__desc">제철 메뉴·이벤트 이미지 팝업을 등록하고 노출 기간을 관리합니다.</div>
+			<div class="card-link__cta">바로가기 →</div>
+		</a>		
 	</section>
 
 

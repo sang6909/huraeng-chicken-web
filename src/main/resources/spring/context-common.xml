@@ -8,9 +8,11 @@
         http://www.springframework.org/schema/context
         http://www.springframework.org/schema/context/spring-context.xsd">
 
-	<!-- properties 로딩 -->
+<!-- 공통 + 프로필별(기본값: local) properties 로딩 -->
 	<context:property-placeholder
-		location="classpath:egovframework/egovProps/globals.properties" />
+		location="classpath:egovframework/egovProps/globals.properties,
+		          classpath:egovframework/egovProps/globals-${spring.profiles.active:local}.properties"
+		ignore-unresolvable="true" />
 
 	<context:component-scan
 		base-package="egovframework.hoprestaurant" />

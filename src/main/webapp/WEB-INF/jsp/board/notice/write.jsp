@@ -30,12 +30,10 @@
             class="post-form"
             enctype="multipart/form-data">
 
-        <!-- 수정일 때 postId 전달 -->
         <c:if test="${isEdit}">
           <input type="hidden" name="postId" value="${vo.postId}"/>
         </c:if>
 
-        <!-- 토큰 / honeypot -->
         <input type="hidden" name="formToken" value="${formToken}"/>
         <div style="position:absolute; left:-9999px;">
           <input type="text" name="hp_email" autocomplete="off"/>
@@ -50,48 +48,38 @@
         </div>
 
         <div class="form-row">
-          <label class="form-label" for="editor">내용</label>
-
-          <!-- Toast UI Editor -->
+          <span class="form-label">내용</span>
           <div id="editor"></div>
-
-          <!-- 서버로 보낼 실제 content -->
           <input type="hidden" name="content" id="contentHidden" />
-
-          <!-- 수정 초기값(HTML 깨짐 방지용) -->
           <div id="initialContent" style="display:none;">
             <c:out value="${vo.content}" escapeXml="false"/>
           </div>
         </div>
 
-        <!-- 수정일 때: 기존 첨부파일 + 삭제 체크 -->
-		<c:if test="${isEdit and not empty fileList}">
-		  <div class="form-row">
-		    <label class="form-label" for="files">기존 첨부파일</label>
-		
-		    <!-- 삭제 대상 hidden input이 붙는 곳 -->
-		    <div id="deleteFileIdsWrap"></div>
-		
-		    <ul class="file-uploader__list" style="margin:0;">
-		      <c:forEach var="f" items="${fileList}">
-		        <li class="file-uploader__item js-oldfile" data-file-id="${f.fileId}">
-		          <div class="file-uploader__left">
-		            <span class="file-uploader__name"><c:out value="${f.origFileName}"/></span>
-		            <span class="file-uploader__meta"><c:out value="${f.fileSize}"/> bytes</span>
-		          </div>
-		
-		          <!-- X 버튼(삭제 예약/취소 토글) -->
-		          <button type="button"
-		                  class="file-uploader__remove js-oldfile-toggle"
-		                  title="삭제 예약"
-		                  aria-label="삭제 예약">×</button>
-		        </li>
-		      </c:forEach>
-		    </ul>
-		
-		    <div class="form-help">×를 누르면 “삭제 예정” 표시가 됩니다. 저장 시 반영돼요.</div>
-		  </div>
-		</c:if>
+        <c:if test="${isEdit and not empty fileList}">
+          <div class="form-row">
+            <span class="form-label">기존 첨부파일</span>
+            <div id="deleteFileIdsWrap"></div>
+
+            <ul class="file-uploader__list" style="margin:0;">
+              <c:forEach var="f" items="${fileList}">
+                <li class="file-uploader__item js-oldfile" data-file-id="${f.fileId}">
+                  <div class="file-uploader__left">
+                    <span class="file-uploader__name"><c:out value="${f.origFileName}"/></span>
+                    <span class="file-uploader__meta"><c:out value="${f.fileSize}"/> bytes</span>
+                  </div>
+
+                  <button type="button"
+                          class="file-uploader__remove js-oldfile-toggle"
+                          title="삭제 예약"
+                          aria-label="삭제 예약">×</button>
+                </li>
+              </c:forEach>
+            </ul>
+
+            <div class="form-help">×를 누르면 “삭제 예정” 표시가 됩니다. 저장 시 반영돼요.</div>
+          </div>
+        </c:if>
 
         <div class="form-row">
           <label class="form-label" for="files">첨부파일</label>
@@ -117,7 +105,6 @@
 
         <div class="form-actions">
           <a class="btn btn--ghost" href="<c:url value='/board/notice/list.do'/>">취소</a>
-
           <button type="submit" class="btn">
             <c:choose>
               <c:when test="${isEdit}">수정</c:when>
@@ -162,7 +149,6 @@
     }
   });
 
-  // ✅ 수정 화면이면 초기 HTML 주입
   (function(){
     var initEl = document.getElementById('initialContent');
     if (!initEl) return;
@@ -170,7 +156,6 @@
     if (html) editor.setHTML(html);
   })();
 
-  // ✅ submit 전에 content 채우기
   document.getElementById('postForm').addEventListener('submit', function(e){
     const html = editor.getHTML().trim();
     if (!html || html === '<p><br></p>' || html === '<p></p>') {

@@ -44,7 +44,7 @@ public class AdminPublicHolidayController {
 		model.addAttribute("year", year);
 		model.addAttribute("holidayList", publicHolidayService.selectPublicHolidayListByYear(year));
 
-		LayoutUtil.addAsset(model, "/css/admin/publicholiday.css", "/js/admin/publicholiday.js");
+		LayoutUtil.addAsset(model, null, "/js/admin/publicholiday.js");
 		LayoutUtil.apply(model, LayoutPage.ADMIN_PUBLIC_HOLIDAY);
 		return "layout/subLayout";
 	}

@@ -26,7 +26,7 @@ public class AdminNoticeController {
 		model.addAttribute("list", siteBannerService.selectBannerList());
 
 		LayoutUtil.apply(model, LayoutPage.ADMIN_NOTICE_LIST);
-		LayoutUtil.addAsset(model, "/css/admin/notice.css", "/js/admin/notice.js");
+		LayoutUtil.addAsset(model, null, "/js/admin/notice.js");
 
 		return "layout/subLayout";
 	}
@@ -43,7 +43,7 @@ public class AdminNoticeController {
 		model.addAttribute("vo", vo);
 
 		LayoutUtil.apply(model, LayoutPage.ADMIN_NOTICE_WRITE);
-		LayoutUtil.addAsset(model, "/css/admin/notice.css", "/js/admin/notice.js");
+		LayoutUtil.addAsset(model, null, "/js/admin/notice.js");
 
 		return "layout/subLayout";
 	}
@@ -62,7 +62,7 @@ public class AdminNoticeController {
 		model.addAttribute("vo", siteBannerService.selectBannerById(id));
 
 		LayoutUtil.apply(model, LayoutPage.ADMIN_NOTICE_WRITE);
-		LayoutUtil.addAsset(model, "/css/admin/notice.css", "/js/admin/notice.js");
+		LayoutUtil.addAsset(model, null, "/js/admin/notice.js");
 
 		return "layout/subLayout";
 	}

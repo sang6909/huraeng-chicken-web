@@ -30,7 +30,7 @@ public class AdminCategoryController {
 
 		LayoutUtil.apply(model, LayoutPage.ADMIN_CATEGORY_LIST);
 
-		LayoutUtil.addAsset(model, "/css/admin/category.css", "/js/admin/category.js");
+		LayoutUtil.addAsset(model, null, "/js/admin/category.js");
 
 		return "layout/subLayout"; // /WEB-INF/jsp/admin/category/list.jsp
 	}

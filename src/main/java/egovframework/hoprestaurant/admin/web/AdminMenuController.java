@@ -34,157 +34,158 @@ import egovframework.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 @RequestMapping("/admin/menu")
 public class AdminMenuController {
 
-  @Resource(name="adminMenuService")
-  private AdminMenuService adminMenuService;
+	@Resource(name = "adminMenuService")
+	private AdminMenuService adminMenuService;
 
-  @Resource(name="adminCategoryService")
-  private AdminCategoryService adminCategoryService;
+	@Resource(name = "adminCategoryService")
+	private AdminCategoryService adminCategoryService;
 
-  @RequestMapping(value="/list.do", method=RequestMethod.GET)
-  public String list(@ModelAttribute("search") MenuSearchVO search, Model model) throws Exception {
+	@RequestMapping(value = "/list.do", method = RequestMethod.GET)
+	public String list(@ModelAttribute("search") MenuSearchVO search, Model model) throws Exception {
 
-	  PaginationInfo paginationInfo = new PaginationInfo();
-	  paginationInfo.setCurrentPageNo(search.getPageIndex());
-	  paginationInfo.setRecordCountPerPage(search.getPageUnit());
-	  paginationInfo.setPageSize(search.getPageSize());
+		PaginationInfo paginationInfo = new PaginationInfo();
+		paginationInfo.setCurrentPageNo(search.getPageIndex());
+		paginationInfo.setRecordCountPerPage(search.getPageUnit());
+		paginationInfo.setPageSize(search.getPageSize());
 
-	  search.setFirstIndex(paginationInfo.getFirstRecordIndex());
-	  search.setLastIndex(paginationInfo.getLastRecordIndex());
-	  search.setRecordCountPerPage(paginationInfo.getRecordCountPerPage());
+		search.setFirstIndex(paginationInfo.getFirstRecordIndex());
+		search.setLastIndex(paginationInfo.getLastRecordIndex());
+		search.setRecordCountPerPage(paginationInfo.getRecordCountPerPage());
 
-	  int totalCnt = adminMenuService.selectMenuListCnt(search);
-	  paginationInfo.setTotalRecordCount(totalCnt);
+		int totalCnt = adminMenuService.selectMenuListCnt(search);
+		paginationInfo.setTotalRecordCount(totalCnt);
 
-	  model.addAttribute("paginationInfo", paginationInfo);
-	  model.addAttribute("list", adminMenuService.selectMenuList(search));
-	  List<MenuVO> list = adminMenuService.selectMenuList(search);
-	  model.addAttribute("categoryList", adminCategoryService.selectCategoryList());
+		model.addAttribute("paginationInfo", paginationInfo);
+		model.addAttribute("list", adminMenuService.selectMenuList(search));
+		List<MenuVO> list = adminMenuService.selectMenuList(search);
+		model.addAttribute("categoryList", adminCategoryService.selectCategoryList());
 
-	  LayoutUtil.apply(model, LayoutPage.ADMIN_MENU_LIST);
-	  LayoutUtil.addAsset(model, "/css/admin/menu.css", "/js/admin/menu.js");
+		LayoutUtil.apply(model, LayoutPage.ADMIN_MENU_LIST);
+		LayoutUtil.addAsset(model, null, "/js/admin/menu.js");
 
-	  return "layout/subLayout";
-  }
-  
-  @RequestMapping(value="/form.do", method=RequestMethod.GET)
-  public String form(@RequestParam(value="menuId", required=false) Long menuId,
-                     @ModelAttribute("vo") MenuVO vo,
-                     Model model) throws Exception {
+		return "layout/subLayout";
+	}
 
-    // 카테고리 드롭다운
-    model.addAttribute("categoryList", adminCategoryService.selectCategoryList());
+	@RequestMapping(value = "/form.do", method = RequestMethod.GET)
+	public String form(@RequestParam(value = "menuId", required = false) Long menuId, @ModelAttribute("vo") MenuVO vo,
+			Model model) throws Exception {
 
-    // 수정일 때 데이터 조회
-    if (menuId != null) {
-      // 서비스/VO 이름은 너 프로젝트에 맞춰서(여기서는 예시)
-      MenuVO data = adminMenuService.selectMenuById(menuId);
-      String p = data.getImgPath();
-      data.setImgViewUrl(Utils.buildMenuImageUrl(p));
-      model.addAttribute("data", data);
-    }
+		// 카테고리 드롭다운
+		model.addAttribute("categoryList", adminCategoryService.selectCategoryList());
 
-    // 필요하면 vo에도 menuId 세팅(폼에서 hidden으로 쓰거나 할 때)
-    // vo.setMenuId(menuId);
+		// 수정일 때 데이터 조회
+		if (menuId != null) {
+			// 서비스/VO 이름은 너 프로젝트에 맞춰서(여기서는 예시)
+			MenuVO data = adminMenuService.selectMenuById(menuId);
+			String p = data.getImgPath();
+			data.setImgViewUrl(Utils.buildMenuImageUrl(p));
+			model.addAttribute("data", data);
+		}
 
-    // 레이아웃 적용 + 에셋
-    LayoutUtil.apply(model, LayoutPage.ADMIN_MENU_FORM); // 폼용 페이지 enum/상수로 분리 추천
-    LayoutUtil.addAsset(model, "/css/admin/menu.css", "/js/admin/menu.js");
+		// 필요하면 vo에도 menuId 세팅(폼에서 hidden으로 쓰거나 할 때)
+		// vo.setMenuId(menuId);
 
-    return "layout/subLayout";
-  }
+		// 레이아웃 적용 + 에셋
+		LayoutUtil.apply(model, LayoutPage.ADMIN_MENU_FORM); // 폼용 페이지 enum/상수로 분리 추천
+		LayoutUtil.addAsset(model, null, "/js/admin/menu.js");
 
-  @PostMapping("/save.do")
-  public String save(@ModelAttribute("vo") MenuVO vo,
-                     @RequestParam(value="menuImage", required=false) MultipartFile menuImage,
-                     @RequestParam(value="deleteMenuImg", defaultValue="N") String deleteMenuImg,
-                     HttpServletRequest req) throws Exception {
+		return "layout/subLayout";
+	}
 
-    HttpSession session = req.getSession(false);
-    if (session == null) throw new RuntimeException("세션이 없습니다.");
-    Object obj = session.getAttribute(SessionConst.LOGIN_USER);
-    if (obj == null) throw new RuntimeException("로그인 정보가 없습니다.");
+	@PostMapping("/save.do")
+	public String save(@ModelAttribute("vo") MenuVO vo,
+			@RequestParam(value = "menuImage", required = false) MultipartFile menuImage,
+			@RequestParam(value = "deleteMenuImg", defaultValue = "N") String deleteMenuImg, HttpServletRequest req)
+			throws Exception {
 
-    UserVO admin = (UserVO) obj;
-	String adminId = admin.getUserId();
+		HttpSession session = req.getSession(false);
+		if (session == null)
+			throw new RuntimeException("세션이 없습니다.");
+		Object obj = session.getAttribute(SessionConst.LOGIN_USER);
+		if (obj == null)
+			throw new RuntimeException("로그인 정보가 없습니다.");
 
-    adminMenuService.saveMenuWithImage(vo, adminId, deleteMenuImg, menuImage);
+		UserVO admin = (UserVO) obj;
+		String adminId = admin.getUserId();
 
-    return "redirect:/admin/menu/list.do";
-  }
+		adminMenuService.saveMenuWithImage(vo, adminId, deleteMenuImg, menuImage);
 
-  @PostMapping("/toggleVisibleYn.do")
-  @ResponseBody
-  public Map<String, Object> toggleVisibleYn(@RequestParam("menuId") Long menuId) throws Exception {
+		return "redirect:/admin/menu/list.do";
+	}
 
-    MenuVO menu = adminMenuService.selectMenuById(menuId);
-    String newVal = "Y".equals(menu.getVisibleYn()) ? "N" : "Y";
+	@PostMapping("/toggleVisibleYn.do")
+	@ResponseBody
+	public Map<String, Object> toggleVisibleYn(@RequestParam("menuId") Long menuId) throws Exception {
 
-    adminMenuService.updateVisibleYn(menuId, newVal);
+		MenuVO menu = adminMenuService.selectMenuById(menuId);
+		String newVal = "Y".equals(menu.getVisibleYn()) ? "N" : "Y";
 
-    Map<String, Object> res = new HashMap<>();
-    res.put("ok", true);
-    res.put("visibleYn", newVal);
-    return res;
-  }
+		adminMenuService.updateVisibleYn(menuId, newVal);
 
-  @PostMapping("/toggleSoldout.do")
-  @ResponseBody
-  public Map<String, Object> toggleSoldout(@RequestParam("menuId") Long menuId) throws Exception {
+		Map<String, Object> res = new HashMap<>();
+		res.put("ok", true);
+		res.put("visibleYn", newVal);
+		return res;
+	}
 
-    MenuVO menu = adminMenuService.selectMenuById(menuId);
-    String newVal = "Y".equals(menu.getSoldoutYn()) ? "N" : "Y";
+	@PostMapping("/toggleSoldout.do")
+	@ResponseBody
+	public Map<String, Object> toggleSoldout(@RequestParam("menuId") Long menuId) throws Exception {
 
-    adminMenuService.updateSoldoutYn(menuId, newVal);
+		MenuVO menu = adminMenuService.selectMenuById(menuId);
+		String newVal = "Y".equals(menu.getSoldoutYn()) ? "N" : "Y";
 
-    Map<String, Object> res = new HashMap<>();
-    res.put("ok", true);
-    res.put("soldoutYn", newVal);
-    return res;
-  }
+		adminMenuService.updateSoldoutYn(menuId, newVal);
 
-  @PostMapping("/updateSort.do")
-  @ResponseBody
-  public Map<String, Object> updateSort(@RequestParam("menuId") Long menuId,
-                                        @RequestParam("sortNo") int sortNo) throws Exception {
+		Map<String, Object> res = new HashMap<>();
+		res.put("ok", true);
+		res.put("soldoutYn", newVal);
+		return res;
+	}
 
-    adminMenuService.updateSortNo(menuId, sortNo);
+	@PostMapping("/updateSort.do")
+	@ResponseBody
+	public Map<String, Object> updateSort(@RequestParam("menuId") Long menuId, @RequestParam("sortNo") int sortNo)
+			throws Exception {
 
-    Map<String, Object> res = new HashMap<>();
-    res.put("ok", true);
-    return res;
-  }
+		adminMenuService.updateSortNo(menuId, sortNo);
 
-  private Map<String,Object> ok(String k, Object v){
-    Map<String,Object> m = new HashMap<String,Object>();
-    m.put("ok", true);
-    m.put(k, v);
-    return m;
-  }
-  
-  @PostMapping("/toggleSignature.do")
-  @ResponseBody
-  public Map<String,Object> toggleSignature(@RequestParam("menuId") Long menuId,
-                                            HttpSession session) throws Exception {
+		Map<String, Object> res = new HashMap<>();
+		res.put("ok", true);
+		return res;
+	}
 
-    UserVO loginUser = (UserVO) session.getAttribute("loginUser");
-    String updAdminId = (loginUser != null ? loginUser.getUserId() : "admin");
+	private Map<String, Object> ok(String k, Object v) {
+		Map<String, Object> m = new HashMap<String, Object>();
+		m.put("ok", true);
+		m.put(k, v);
+		return m;
+	}
 
-    MenuVO menu = adminMenuService.selectMenuById(menuId);
-    String newVal = "Y".equals(menu.getSignatureYn()) ? "N" : "Y";
-    
-    int cur = adminMenuService.countSignatureMenu(); // 새로 만들 메서드
-    if ("Y".equals(newVal) && cur >= 4) {
-      Map<String, Object> res = new HashMap<>();
-      res.put("ok", false);
-      res.put("msg", "추천 메뉴는 최대 4개까지 설정할 수 있어요.");
-      return res;
-    }    
+	@PostMapping("/toggleSignature.do")
+	@ResponseBody
+	public Map<String, Object> toggleSignature(@RequestParam("menuId") Long menuId, HttpSession session)
+			throws Exception {
 
-    adminMenuService.updateSignatureYn(menuId, newVal, updAdminId);
+		UserVO loginUser = (UserVO) session.getAttribute("loginUser");
+		String updAdminId = (loginUser != null ? loginUser.getUserId() : "admin");
 
-    Map<String,Object> res = new HashMap<>();
-    res.put("ok", true);
-    res.put("signatureYn", newVal);
-    return res;
-  }  
+		MenuVO menu = adminMenuService.selectMenuById(menuId);
+		String newVal = "Y".equals(menu.getSignatureYn()) ? "N" : "Y";
+
+		int cur = adminMenuService.countSignatureMenu(); // 새로 만들 메서드
+		if ("Y".equals(newVal) && cur >= 8) {
+			Map<String, Object> res = new HashMap<>();
+			res.put("ok", false);
+			res.put("msg", "추천 메뉴는 최대 8개까지 설정할 수 있어요.");
+			return res;
+		}
+
+		adminMenuService.updateSignatureYn(menuId, newVal, updAdminId);
+
+		Map<String, Object> res = new HashMap<>();
+		res.put("ok", true);
+		res.put("signatureYn", newVal);
+		return res;
+	}
 }

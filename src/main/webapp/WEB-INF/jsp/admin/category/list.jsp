@@ -17,17 +17,17 @@
       <input type="hidden" name="categoryId" id="categoryId" />
 
       <div class="admin-formRow">
-        <label class="admin-label">카테고리명</label>
+        <label class="admin-label" for="categoryName">카테고리명</label>
         <input class="admin-input" type="text" name="categoryName" id="categoryName" maxlength="60" required />
       </div>
 
       <div class="admin-formRow">
-        <label class="admin-label">정렬순서</label>
+        <label class="admin-label" for="sortNo">정렬순서</label>
         <input class="admin-input" type="number" name="sortNo" id="sortNo" value="0" />
       </div>
 
       <div class="admin-formRow">
-        <label class="admin-label">사용여부</label>
+        <label class="admin-label" for="useYn">사용여부</label>
         <select class="admin-select" name="useYn" id="useYn">
           <option value="Y">사용</option>
           <option value="N">미사용</option>
@@ -41,7 +41,7 @@
     </form>
   </div>
 
-  <div class="admin-card" style="margin-top:12px;">
+  <div class="admin-card">
     <div class="admin-section__head">
       <h3 class="admin-h3">목록</h3>
       <p class="admin-p">정렬순서(SORT_NO) 기준으로 노출됩니다.</p>
@@ -62,12 +62,12 @@
           <c:forEach var="c" items="${list}">
             <tr data-id="${c.categoryId}">
               <td>${c.categoryId}</td>
-              <td class="td-name">${c.categoryName}</td>
+              <td class="td-name"><c:out value="${c.categoryName}"/></td>
               <td class="td-sort">${c.sortNo}</td>
               <td class="td-use">
                 <span class="admin-pill ${c.useYn eq 'Y' ? 'is-on' : 'is-off'}">${c.useYn}</span>
               </td>
-              <td>
+              <td style="white-space:nowrap;">
                 <button type="button" class="btn btn--ghost btnEdit">수정</button>
                 <button type="button" class="btn btn--ghost btnToggle">
                   <c:choose>

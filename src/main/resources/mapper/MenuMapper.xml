@@ -5,30 +5,44 @@
 
 <mapper namespace="egovframework.hoprestaurant.mapper.MenuMapper">
 
-	<select id="selectMenuList" parameterType="map"
-		resultType="MenuVO">
+	<select id="selectMenuList" parameterType="map" resultType="MenuVO">
 		SELECT
-		m.MENU_ID AS menuId,
-		m.CATEGORY_ID AS categoryId,
-		c.CATEGORY_NAME AS categoryName,
-		m.MENU_NAME AS menuName,
-		m.MENU_PRICE AS menuPrice,
-		m.MARKET_PRICE_YN AS marketPriceYn,
-		m.PRICE_TEXT AS priceText,
-		m.MENU_DESC AS menuDesc,
-		m.IMG_PATH AS imgPath,
-		m.SOLDOUT_YN AS soldoutYn
+			m.MENU_ID AS menuId,
+			m.CATEGORY_ID AS categoryId,
+			c.CATEGORY_NAME AS categoryName,
+			m.MENU_NAME AS menuName,
+			m.MENU_PRICE AS menuPrice,
+			m.MARKET_PRICE_YN AS marketPriceYn,
+			m.PRICE_TEXT AS priceText,
+			m.MENU_DESC AS menuDesc,
+			m.IMG_PATH AS imgPath,
+			m.SOLDOUT_YN AS soldoutYn
 		FROM ADMIN.MENU m
 		JOIN ADMIN.MENU_CATEGORY c
-		ON c.CATEGORY_ID = m.CATEGORY_ID
-		AND c.USE_YN = 'Y'
+		  ON c.CATEGORY_ID = m.CATEGORY_ID
+		 AND c.USE_YN = 'Y'
 		WHERE m.DEL_YN = 'N'
-		AND m.USE_YN = 'Y'
-		AND m.VISIBLE_YN = 'Y'
+		  AND m.USE_YN = 'Y'
+		  AND m.VISIBLE_YN = 'Y'
 		<if test="categoryId != null">
-			AND m.CATEGORY_ID = #{categoryId}
+		  AND m.CATEGORY_ID = #{categoryId}
 		</if>
-		ORDER BY m.SORT_NO ASC, m.MENU_ID DESC
+		<if test="keyword != null and keyword != ''">
+		  AND (
+		       UPPER(m.MENU_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\'
+		    OR UPPER(NVL(m.MENU_DESC, '')) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\'
+		    OR UPPER(c.CATEGORY_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\'
+		  )
+		</if>
+		ORDER BY
+		<if test="keyword != null and keyword != ''">
+		  CASE
+		    WHEN UPPER(m.MENU_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\' THEN 0
+		    WHEN UPPER(c.CATEGORY_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\' THEN 1
+		    ELSE 2
+		  END ASC,
+		</if>
+		  m.SORT_NO ASC, m.MENU_ID DESC
 	</select>
 
 	<select id="selectMenuPreviewList" parameterType="map"
@@ -52,11 +66,11 @@
 		AND m.USE_YN = 'Y'
 		AND m.VISIBLE_YN = 'Y'
 		AND m.SIGNATURE_YN = 'Y'
-		<if test="excludeSoldout != null and excludeSoldout == 'Y'">
+		<if test="excludeSoldout != null and excludeSoldout == true">
 			AND m.SOLDOUT_YN = 'N'
 		</if>
 		ORDER BY m.SORT_NO ASC, m.MENU_ID DESC
-		FETCH FIRST 4 ROWS ONLY
+		FETCH FIRST 8 ROWS ONLY
 	</select>
 
 
@@ -69,6 +83,41 @@
 		WHERE USE_YN = 'Y'
 		ORDER BY SORT_NO ASC, CATEGORY_ID ASC
 	</select>
+	
+	<select id="selectMenuSuggestList" parameterType="map" resultType="MenuVO">
+		SELECT
+			m.MENU_ID AS menuId,
+			c.CATEGORY_NAME AS categoryName,
+			m.MENU_NAME AS menuName,
+			m.MENU_PRICE AS menuPrice,
+			m.MARKET_PRICE_YN AS marketPriceYn,
+			m.PRICE_TEXT AS priceText,
+			m.IMG_PATH AS imgPath,
+			m.SOLDOUT_YN AS soldoutYn
+		FROM ADMIN.MENU m
+		JOIN ADMIN.MENU_CATEGORY c
+		  ON c.CATEGORY_ID = m.CATEGORY_ID
+		 AND c.USE_YN = 'Y'
+		WHERE m.DEL_YN = 'N'
+		  AND m.USE_YN = 'Y'
+		  AND m.VISIBLE_YN = 'Y'
+		  AND (
+		       UPPER(m.MENU_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\'
+		    OR UPPER(c.CATEGORY_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\'
+		    OR UPPER(NVL(m.MENU_DESC, '')) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\'
+		  )
+		ORDER BY
+		  CASE
+		    WHEN UPPER(m.MENU_NAME) LIKE UPPER(#{keyword}) || '%' ESCAPE '\' THEN 0
+		    WHEN UPPER(m.MENU_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\' THEN 1
+		    WHEN UPPER(c.CATEGORY_NAME) LIKE '%' || UPPER(#{keyword}) || '%' ESCAPE '\' THEN 2
+		    ELSE 3
+		  END ASC,
+		  m.SOLDOUT_YN ASC,
+		  m.SORT_NO ASC,
+		  m.MENU_ID DESC
+		FETCH FIRST 6 ROWS ONLY
+	</select>	
 
 
 </mapper>

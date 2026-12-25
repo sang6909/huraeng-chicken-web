@@ -10,7 +10,7 @@ import egovframework.hoprestaurant.menu.service.MenuService;
 import egovframework.hoprestaurant.vo.MenuCategoryVO;
 import egovframework.hoprestaurant.vo.MenuVO;
 
-@Service
+@Service("menuService")
 public class MenuServiceImpl implements MenuService {
 
 	@Resource
@@ -18,24 +18,53 @@ public class MenuServiceImpl implements MenuService {
 
 	@Override
 	public List<MenuVO> selectMenuList() throws Exception {
-		// 전체
-		return menuMapper.selectMenuList(null);
+		return selectMenuList(null, null);
 	}
 
 	@Override
 	public List<MenuVO> selectMenuList(Long categoryId) throws Exception {
-		// 카테고리별
-		return menuMapper.selectMenuList(categoryId);
+		return selectMenuList(categoryId, null);
+	}
+
+	@Override
+	public List<MenuVO> selectMenuList(Long categoryId, String keyword) throws Exception {
+		String escapedKeyword = escapeLikeKeyword(keyword);
+		return menuMapper.selectMenuList(categoryId, escapedKeyword);
 	}
 
 	@Override
 	public List<MenuVO> selectMenuPreviewList() throws Exception {
-		// 기본: 품절 제외하고 4개
 		return menuMapper.selectMenuPreviewList(true);
 	}
 
 	@Override
 	public List<MenuCategoryVO> selectMenuCategoryList() throws Exception {
 		return menuMapper.selectMenuCategoryList();
+	}
+
+	/**
+	 * Oracle LIKE 와일드카드(%, _, \) 이스케이프 처리
+	 */
+	private String escapeLikeKeyword(String keyword) {
+		if (keyword == null) {
+			return null;
+		}
+		String trimmed = keyword.trim();
+		if (trimmed.isEmpty()) {
+			return null;
+		}
+		return trimmed
+				.replace("\\", "\\\\")
+				.replace("%", "\\%")
+				.replace("_", "\\_");
+	}
+	
+	@Override
+	public List<MenuVO> selectMenuSuggestList(String keyword) throws Exception {
+		String escapedKeyword = escapeLikeKeyword(keyword);
+		if (escapedKeyword == null) {
+			return java.util.Collections.emptyList();
+		}
+		return menuMapper.selectMenuSuggestList(escapedKeyword);
 	}
 }

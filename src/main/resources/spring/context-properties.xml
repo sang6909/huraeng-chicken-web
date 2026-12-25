@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xmlns:util="http://www.springframework.org/schema/util"
 	xsi:schemaLocation="
         http://www.springframework.org/schema/beans
-        http://www.springframework.org/schema/beans/spring-beans.xsd
-        http://www.springframework.org/schema/util
-        http://www.springframework.org/schema/util/spring-util.xsd">
+        http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-	<!-- globals.properties -->
-	<util:properties id="globalsProperties"
-		location="classpath:egovframework/egovProps/globals.properties" />
+	<!-- 공통 + 프로필별(기본값: local) properties 통합 로딩 -->
+	<bean id="globalsProperties"
+		class="org.springframework.beans.factory.config.PropertiesFactoryBean">
+		<property name="locations">
+			<list>
+				<value>classpath:egovframework/egovProps/globals.properties</value>
+				<value>classpath:egovframework/egovProps/globals-${spring.profiles.active:local}.properties</value>
+			</list>
+		</property>
+	</bean>
 
 </beans>

@@ -3,290 +3,217 @@
 /* =========================
  * Holiday Calendar (휴무달력)
  * ========================= */
+.hr-holiday{
+  position: relative;
+  padding: 36px 0 64px;
+}
 
-/* 페이지 래퍼(게시판 980px과 분리) */
 .hr-holiday .wrap{
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 18px;
 }
 
-/* 헤더(◀ 2026년 2월 ▶) */
+/* 헤더·카드 (board.css 비의존 자체 스타일) */
+.hr-holiday .board-head{ margin-bottom: 18px; }
+.hr-holiday .board-head .h2{ margin: 0 0 6px; font-size: 28px; font-weight: 900; }
+.hr-holiday .board-head .p{ margin: 0; opacity: .78; line-height: 1.6; }
+
+.hr-holiday .board-card{
+  margin-top: 14px;
+  border: 1px solid rgba(0, 0, 0, .08);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .06);
+}
+
+/* 달력 헤더 */
 .hr-calHead{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   margin: 6px 0 14px;
 }
 
 .hr-calTitle{
-  font-weight:800;
-  font-size:18px;
-  letter-spacing:-0.2px;
-  line-height:1;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.2px;
+  line-height: 1;
 }
 
 .hr-calNav{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:36px;
-  height:36px;
-  border-radius:10px;
-  border:1px solid #e9e9e9;
-  background:#fff;
-  cursor:pointer;
-  text-decoration:none;
-  user-select:none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #e9e9e9;
+  background: #fff;
+  color: #111;
+  text-decoration: none;
+  user-select: none;
 }
-.hr-calNav:hover{ background:#fafafa; }
+.hr-calNav:hover{ background: #fafafa; }
 .hr-calNav:active{ transform: translateY(1px); }
 
 /* 요일행 + 날짜그리드 */
 .hr-calWeek,
 .hr-calDays{
-  display:grid;
-  grid-template-columns:repeat(7, 1fr);
-  gap:8px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .hr-calWeek > div{
-  font-weight:700;
-  font-size:13px;
+  font-weight: 700;
+  font-size: 13px;
   padding: 4px 2px;
-  opacity:.85;
+  opacity: .85;
 }
-
-/* 일요일/토요일 요일 텍스트 약간 강조 */
-.hr-calWeek > div:nth-child(1){ color:#b81d1d; opacity:.95; }
-.hr-calWeek > div:nth-child(7){ color:#1d4bb8; opacity:.95; }
+.hr-calWeek > div:nth-child(1){ color: #b81d1d; opacity: .95; }
+.hr-calWeek > div:nth-child(7){ color: #1d4bb8; opacity: .95; }
 
 /* 날짜 셀 */
 .hr-calCell{
-  min-height:72px;
-  border:1px solid #eee;
-  border-radius:12px;
-  padding:10px;
-  position:relative;
-  background:#fff;
-  overflow:hidden;
+  min-height: 72px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 10px;
+  position: relative;
+  background: #fff;
+  overflow: hidden;
 }
 
 .hr-calCell.is-empty{
-  border-color:transparent;
-  background:transparent;
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
 }
 
-/* 날짜 숫자 */
-.hr-calDayNum{
-  font-weight:800;
-  font-size:14px;
-}
-.hr-calCell.is-closed .hr-calDayNum{
-  color:#b00;
-  font-weight:900;
-}
-/* 오늘 표시 */
+.hr-calDayNum{ font-weight: 800; font-size: 14px; }
+
 .hr-calCell.is-today{
-  border-color:#d9d9d9;
-  box-shadow: 0 0 0 2px rgba(0,0,0,.04) inset;
+  border-color: #d9d9d9;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .06) inset;
 }
 
-/* 공휴일(빨간날) 표시 */
 .hr-calCell.is-public{
-  border-color:#d6e4f5;
-  background:#f5f9ff;
+  border-color: #d6e4f5;
+  background: #f5f9ff;
 }
-.hr-calCell.is-public .hr-calDayNum{
-  color:#2a5db0;
-}
+.hr-calCell.is-public .hr-calDayNum{ color: #2a5db0; }
 
-/* 가게 휴무 표시(강조) */
 .hr-calCell.is-closed{
-  border-color:#f3c1c1;
-  background:#fff3f3;
+  border-color: #f3c1c1;
+  background: #fff3f3;
 }
+.hr-calCell.is-closed .hr-calDayNum{ color: #b00; font-weight: 900; }
 
-/* 공휴일 + 휴무가 같은 날(더 강조) */
 .hr-calCell.is-public.is-closed{
-  border-color:#e7a8a8;
-  background:#ffecec;
+  border-color: #e7a8a8;
+  background: #ffecec;
 }
 
-/* 우측 상단 점(상태 아이콘) */
 .hr-calDot{
-  position:absolute;
-  right:10px;
-  top:10px;
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:#d33;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d33;
 }
+.hr-calDot--public{ background: #2a5db0; }
 
-/* 공휴일 점은 조금 다르게 */
-.hr-calDot--public{
-  background:#2a5db0;
-}
-
-/* 휴무/공휴일 라벨(작게) */
 .hr-calLabel{
-  margin-top:6px;
-  font-size:12px;
-  opacity:.9;
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: .9;
 }
-.hr-calLabel--public{ color:#2a5db0; }
-.hr-calLabel--closed{ color:#b00; font-weight:700; }
+.hr-calLabel--public{ color: #2a5db0; }
+.hr-calLabel--closed{ color: #b00; font-weight: 700; }
 
-/* 범례 */
 .hr-calLegend{
-  display:flex;
-  gap:12px;
-  align-items:center;
-  margin-top:10px;
-  font-size:12px;
-  opacity:.8;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12px;
+  opacity: .8;
 }
-.hr-calLegendItem{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-}
+.hr-calLegendItem{ display: inline-flex; align-items: center; gap: 6px; }
 .hr-calLegendDot{
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:#999;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #999;
 }
-.hr-calLegendDot--public{ background:#2a5db0; }
-.hr-calLegendDot--closed{ background:#d33; }
+.hr-calLegendDot--public{ background: #2a5db0; }
+.hr-calLegendDot--closed{ background: #d33; }
 
-/* =========================
- * Interaction: cursor/hover
- * ========================= */
-
-/* 클릭/호버 가능한 느낌 */
 .hr-calCell[data-ymd]{
   cursor: pointer;
   transition: transform .06s ease, box-shadow .12s ease;
 }
 .hr-calCell[data-ymd]:hover{
-  box-shadow: 0 6px 18px rgba(0,0,0,.06);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .06);
   transform: translateY(-1px);
 }
 
-/* 빈칸은 클릭 불가 */
-.hr-calCell.is-empty{
-  cursor: default;
-  box-shadow:none;
-  transform:none;
-}
-
-/* =========================
- * Tooltip (PC)
- * - body에 append되는 floating tooltip
- * ========================= */
-
+/* Tooltip (PC) */
 .hr-tooltip{
   position: fixed;
   left: 0;
   top: 0;
-  transform: translate(-50%, calc(-100% - 10px)); /* 셀 위쪽 */
+  transform: translate(-50%, calc(-100% - 10px));
   opacity: 0;
   pointer-events: none;
   transition: opacity .12s ease, transform .12s ease;
-  z-index: 99999;
-
-  background: rgba(20,20,20,.94);
+  z-index: var(--z-toast, 10080);
+  background: rgba(20, 20, 20, .94);
   color: #fff;
   border-radius: 12px;
   padding: 10px 12px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
   max-width: 260px;
 }
-
 .hr-tooltip.is-show{
   opacity: 1;
   transform: translate(-50%, calc(-100% - 12px));
 }
-
 .hr-tooltip::after{
-  content:"";
-  position:absolute;
-  left:50%;
-  bottom:-7px;
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
   transform: translateX(-50%);
   width: 0;
   height: 0;
   border-left: 7px solid transparent;
-  border-right:7px solid transparent;
-  border-top: 7px solid rgba(20,20,20,.94);
+  border-right: 7px solid transparent;
+  border-top: 7px solid rgba(20, 20, 20, .94);
 }
+.hr-tooltip__ymd{ font-weight: 800; font-size: 12px; opacity: .95; margin-bottom: 4px; }
+.hr-tooltip__txt{ font-size: 13px; line-height: 1.25; opacity: .95; }
 
-.hr-tooltip__ymd{
-  font-weight: 800;
-  font-size: 12px;
-  opacity: .95;
-  margin-bottom: 4px;
-}
-
-.hr-tooltip__txt{
-  font-size: 13px;
-  line-height: 1.25;
-  opacity: .95;
-}
-
-/* =========================
- * Toast (Mobile)
- * - hr-holiday 내부에 append됨
- * ========================= */
-
-.hr-holiday{
-  position: relative;
-}
-
-/* Toast (Mobile) */
-.hr-toast{
-  position: fixed;
-  left: 50%;
-  bottom: 76px; /* ✅ 모바일은 푸터/버튼 위로 */
-  transform: translateX(-50%) translateY(10px);
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(20,20,20,.92);
-  color: #fff;
-  font-size: 13px;
-  line-height: 1.2;
-  box-shadow: 0 10px 30px rgba(0,0,0,.20);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .15s ease, transform .15s ease;
-  z-index: 99999;
-  max-width: calc(100vw - 32px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hr-toast.is-show{
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-
-/* 모바일 대응 */
 @media (max-width: 980px){
   .hr-holiday .wrap{ max-width: 980px; }
+  .hr-holiday .board-head .h2{ font-size: 24px; }
 }
 
 @media (max-width: 640px){
-  .hr-calWeek, .hr-calDays{ gap:6px; }
-  .hr-calCell{ min-height:58px; padding:8px; border-radius:10px; }
-  .hr-calDayNum{ font-size:13px; }
-  .hr-calTitle{ font-size:16px; }
-  .hr-calNav{ width:34px; height:34px; border-radius:10px; }
-  .hr-calLabel{ display:none; } /* 모바일은 ‘휴무’ 텍스트 숨겨도 됨 */
+  .hr-holiday{ padding: 24px 0 64px; }
+  .hr-calWeek, .hr-calDays{ gap: 6px; }
+  .hr-calCell{ min-height: 58px; padding: 8px; border-radius: 10px; }
+  .hr-calDayNum{ font-size: 13px; }
+  .hr-calTitle{ font-size: 16px; }
+  .hr-calNav{ width: 34px; height: 34px; border-radius: 10px; }
+  .hr-calLabel{ display: none; }
   .hr-toast{ bottom: 84px; }
-  .hr-tooltip{ display:none !important; }
+  .hr-tooltip{ display: none !important; }
 }

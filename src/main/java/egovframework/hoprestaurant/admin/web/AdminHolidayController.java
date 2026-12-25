@@ -62,7 +62,7 @@ public class AdminHolidayController {
 		// (선택) 아래 리스트도 같이 보여주고 싶으면
 		model.addAttribute("holidayList", holidayService.selectHolidayListByMonth(ym));
 
-		LayoutUtil.addAsset(model, "/css/admin/holiday.css", "/js/admin/holiday.js");
+		LayoutUtil.addAsset(model, null, "/js/admin/holiday.js");
 		LayoutUtil.apply(model, LayoutPage.ADMIN_HOLIDAY);
 		return "layout/subLayout";
 	}

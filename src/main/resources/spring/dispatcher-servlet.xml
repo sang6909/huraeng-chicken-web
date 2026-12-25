@@ -14,7 +14,9 @@
 
 	<!-- properties 로딩 -->
 	<context:property-placeholder
-		location="classpath:egovframework/egovProps/globals.properties" />
+	    location="classpath:egovframework/egovProps/globals.properties,
+	              classpath:egovframework/egovProps/globals-${spring.profiles.active:local}.properties"
+	    ignore-unresolvable="true" />
 
 	<mvc:annotation-driven />
 	<mvc:default-servlet-handler />

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /user/
+Disallow: /mypage/
+
+Sitemap: https://hurank.kr/sitemap.xml

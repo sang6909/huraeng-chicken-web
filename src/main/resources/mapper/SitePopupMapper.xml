@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="egovframework.hoprestaurant.mapper.SitePopupMapper">
+
+	<!-- 메인 LIVE 팝업 (최대 5건, 기간/활성 필터) -->
+	<select id="selectLivePopupList" resultType="egovframework.hoprestaurant.vo.SitePopupVO">
+	  <![CDATA[
+	  SELECT *
+	  FROM (
+	    SELECT
+	      POPUP_ID       AS popupId,
+	      TITLE          AS title,
+	      BADGE_TEXT     AS badgeText,
+	      IMG_PATH       AS imgPath,
+	      ORIG_FILE_NAME AS origFileName,
+	      LINK_URL       AS linkUrl,
+	      LINK_TARGET    AS linkTarget,
+	      TO_CHAR(START_AT, 'YYYY-MM-DD') AS startAt,
+	      TO_CHAR(END_AT,   'YYYY-MM-DD') AS endAt,
+	      SORT_NO        AS sortNo,
+	      ACTIVE_YN      AS activeYn
+	    FROM ADMIN.TB_POPUP
+	    WHERE DEL_YN = 'N'
+	      AND ACTIVE_YN = 'Y'
+	      AND IMG_PATH IS NOT NULL
+	      AND (START_AT IS NULL OR TRUNC(START_AT) <= TRUNC(CURRENT_DATE))
+	      AND (END_AT   IS NULL OR TRUNC(END_AT)   >= TRUNC(CURRENT_DATE))
+	    ORDER BY
+	      SORT_NO ASC,
+	      NVL(TRUNC(START_AT), DATE '1900-01-01') DESC,
+	      POPUP_ID DESC
+	  )
+	  WHERE ROWNUM <= 5
+	  ]]>
+	</select>
+
+	<!-- 관리자 전체 목록 -->
+	<select id="selectPopupList" resultType="egovframework.hoprestaurant.vo.SitePopupVO">
+	  <![CDATA[
+	  SELECT
+	    POPUP_ID       AS popupId,
+	    TITLE          AS title,
+	    BADGE_TEXT     AS badgeText,
+	    IMG_PATH       AS imgPath,
+	    ORIG_FILE_NAME AS origFileName,
+	    LINK_URL       AS linkUrl,
+	    LINK_TARGET    AS linkTarget,
+	    TO_CHAR(START_AT, 'YYYY-MM-DD') AS startAt,
+	    TO_CHAR(END_AT,   'YYYY-MM-DD') AS endAt,
+	    SORT_NO        AS sortNo,
+	    ACTIVE_YN      AS activeYn,
+	    TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI') AS createdAt,
+	    TO_CHAR(UPDATED_AT, 'YYYY-MM-DD HH24:MI') AS updatedAt
+	  FROM ADMIN.TB_POPUP
+	  WHERE DEL_YN = 'N'
+	  ORDER BY
+	    ACTIVE_YN DESC,
+	    SORT_NO ASC,
+	    POPUP_ID DESC
+	  ]]>
+	</select>
+
+	<!-- 단건 조회 -->
+	<select id="selectPopupById" parameterType="long"
+	        resultType="egovframework.hoprestaurant.vo.SitePopupVO">
+	  <![CDATA[
+	  SELECT
+	    POPUP_ID       AS popupId,
+	    TITLE          AS title,
+	    BADGE_TEXT     AS badgeText,
+	    IMG_PATH       AS imgPath,
+	    ORIG_FILE_NAME AS origFileName,
+	    LINK_URL       AS linkUrl,
+	    LINK_TARGET    AS linkTarget,
+	    TO_CHAR(START_AT, 'YYYY-MM-DD') AS startAt,
+	    TO_CHAR(END_AT,   'YYYY-MM-DD') AS endAt,
+	    SORT_NO        AS sortNo,
+	    ACTIVE_YN      AS activeYn
+	  FROM ADMIN.TB_POPUP
+	  WHERE POPUP_ID = #{popupId}
+	    AND DEL_YN = 'N'
+	  ]]>
+	</select>
+
+	<!-- 등록 -->
+	<insert id="insertPopup" parameterType="egovframework.hoprestaurant.vo.SitePopupVO">
+	  INSERT INTO ADMIN.TB_POPUP (
+	    POPUP_ID, TITLE, BADGE_TEXT, IMG_PATH, ORIG_FILE_NAME,
+	    LINK_URL, LINK_TARGET, START_AT, END_AT,
+	    SORT_NO, ACTIVE_YN, DEL_YN,
+	    REG_ADMIN_ID, UPD_ADMIN_ID, CREATED_AT, UPDATED_AT
+	  ) VALUES (
+	    ADMIN.SEQ_TB_POPUP.NEXTVAL,
+	    #{title, jdbcType=VARCHAR},
+	    #{badgeText, jdbcType=VARCHAR},
+	    #{imgPath, jdbcType=VARCHAR},
+	    #{origFileName, jdbcType=VARCHAR},
+	    #{linkUrl, jdbcType=VARCHAR},
+	    NVL(#{linkTarget, jdbcType=VARCHAR}, 'SELF'),
+	    <choose>
+	      <when test="startAt != null and startAt != ''">TO_DATE(#{startAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')</when>
+	      <otherwise>NULL</otherwise>
+	    </choose>,
+	    <choose>
+	      <when test="endAt != null and endAt != ''">TO_DATE(#{endAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')</when>
+	      <otherwise>NULL</otherwise>
+	    </choose>,
+	    NVL(#{sortNo, jdbcType=NUMERIC}, 0),
+	    NVL(#{activeYn, jdbcType=VARCHAR}, 'Y'),
+	    'N',
+	    #{regAdminId, jdbcType=VARCHAR},
+	    #{updAdminId, jdbcType=VARCHAR},
+	    CURRENT_DATE,
+	    CURRENT_DATE
+	  )
+	</insert>
+
+	<!-- 수정 -->
+	<update id="updatePopup" parameterType="egovframework.hoprestaurant.vo.SitePopupVO">
+	  UPDATE ADMIN.TB_POPUP
+	     SET TITLE          = #{title, jdbcType=VARCHAR},
+	         BADGE_TEXT     = #{badgeText, jdbcType=VARCHAR},
+	         IMG_PATH       = #{imgPath, jdbcType=VARCHAR},
+	         ORIG_FILE_NAME = #{origFileName, jdbcType=VARCHAR},
+	         LINK_URL       = #{linkUrl, jdbcType=VARCHAR},
+	         LINK_TARGET    = NVL(#{linkTarget, jdbcType=VARCHAR}, 'SELF'),
+	         START_AT       =
+	         <choose>
+	           <when test="startAt != null and startAt != ''">TO_DATE(#{startAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')</when>
+	           <otherwise>NULL</otherwise>
+	         </choose>,
+	         END_AT         =
+	         <choose>
+	           <when test="endAt != null and endAt != ''">TO_DATE(#{endAt, jdbcType=VARCHAR}, 'YYYY-MM-DD')</when>
+	           <otherwise>NULL</otherwise>
+	         </choose>,
+	         SORT_NO        = NVL(#{sortNo, jdbcType=NUMERIC}, 0),
+	         ACTIVE_YN      = NVL(#{activeYn, jdbcType=VARCHAR}, 'Y'),
+	         UPD_ADMIN_ID   = #{updAdminId, jdbcType=VARCHAR},
+	         UPDATED_AT     = CURRENT_DATE
+	   WHERE POPUP_ID = #{popupId}
+	     AND DEL_YN = 'N'
+	</update>
+
+	<!-- 활성 토글 -->
+	<update id="updateActiveYn">
+	  UPDATE ADMIN.TB_POPUP
+	     SET ACTIVE_YN    = #{activeYn, jdbcType=VARCHAR},
+	         UPD_ADMIN_ID = #{updAdminId, jdbcType=VARCHAR},
+	         UPDATED_AT   = CURRENT_DATE
+	   WHERE POPUP_ID = #{popupId}
+	     AND DEL_YN = 'N'
+	</update>
+
+	<!-- 소프트 삭제 -->
+	<update id="deletePopup">
+	  UPDATE ADMIN.TB_POPUP
+	     SET DEL_YN       = 'Y',
+	         UPDATED_AT   = CURRENT_DATE,
+	         UPD_ADMIN_ID = #{updAdminId, jdbcType=VARCHAR}
+	   WHERE POPUP_ID = #{popupId}
+	     AND DEL_YN = 'N'
+	</update>
+
+</mapper>

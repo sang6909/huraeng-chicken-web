@@ -75,15 +75,18 @@ public enum LayoutPage {
 	FAQ_EDIT("FAQ 수정", "faq", "/WEB-INF/jsp/board/faq/write.jsp", "/css/board/board.css", "/js/board/board.js"),
 	INFO_HOLIDAY("휴무 안내", "infoHoliday", "/WEB-INF/jsp/holiday/holiday.jsp", "/css/holiday/holiday.css",
 			"/js/holiday/holiday.js"),
-	POLICY_TERMS("이용약관", "policyTerms", "/WEB-INF/jsp/policy/terms.jsp", "/css/policy/policy.css", null),
-	POLICY_PRIVACY("개인정보처리방침", "policyPrivacy", "/WEB-INF/jsp/policy/privacy.jsp", "/css/policy/policy.css", null),
+	POLICY_TERMS("이용약관", "policyTerms", "/WEB-INF/jsp/policy/terms.jsp", "/css/board/board.css", null),
+	POLICY_PRIVACY("개인정보처리방침", "policyPrivacy", "/WEB-INF/jsp/policy/privacy.jsp", "/css/board/board.css", null),
 	USER_JOIN_AGREE("회원가입 약관 동의", "join", "/WEB-INF/jsp/user/joinAgree.jsp", "/css/user/join.css", null),
 	ADMIN_HOLIDAY("휴무 관리", "adminHoliday", "/WEB-INF/jsp/admin/holiday/holiday.jsp", "/css/admin/admin.css",
 			"/js/admin/admin.js"),
 	ADMIN_PUBLIC_HOLIDAY("공휴일 관리", "adminPublicHoliday", "/WEB-INF/jsp/admin/publicHoliday/list.jsp",
 			"/css/admin/admin.css", "/js/admin/admin.js"),
-	ADMIN_USER("회원 관리", "adminUser", "/WEB-INF/jsp/admin/user/list.jsp", "/css/admin/admin.css", "/js/admin/admin.js")
-
+	ADMIN_USER("회원 관리", "adminUser", "/WEB-INF/jsp/admin/user/list.jsp", "/css/admin/admin.css", "/js/admin/admin.js"),
+	ADMIN_POPUP_LIST("팝업 관리", "adminPopup", "/WEB-INF/jsp/admin/popup/list.jsp",
+			"/css/admin/admin.css", "/js/admin/admin.js"),
+	ADMIN_POPUP_WRITE("팝업 등록/수정", "adminPopup", "/WEB-INF/jsp/admin/popup/write.jsp",
+			"/css/admin/admin.css", "/js/admin/admin.js")
 	;
 
 	private final String title;

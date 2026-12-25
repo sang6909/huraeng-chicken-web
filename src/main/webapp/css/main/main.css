@@ -1,8 +1,8 @@
 @charset "UTF-8";
 
 /* ==================================================
-   MAIN ONLY (fullpage)
-   - 서브에 영향 안가게 body.hr-body--main 아래로만 제한
+   MAIN ONLY (fullpage + Swiper + Popup)
+   Scope: body.hr-body--main
 ================================================== */
 
 /* --------------------------------------------------
@@ -13,28 +13,16 @@ body.hr-body--main{
   background: #f7f7f8;
   color: #111;
 
-  /* 메인 전용 변수(전역 :root 대신 body에 둠) */
   --max: 1200px;
   --pad: 24px;
-
   --bg: #0b0b0f;
   --text: #f5f5f7;
-  --muted: rgba(245,245,247,.72);
-
-  --card: rgba(255,255,255,.08);
-  --line: rgba(255,255,255,.12);
-  --btn:  rgba(255,255,255,.14);
-
-  /* ✅ Overlay presets (동네 호프집 톤) */
-  --ov-warm-1: rgba(255, 248, 235, .52);  /* 상단 더 밝게 */
-  --ov-warm-2: rgba(255, 248, 235, .38);  /* 하단 조금 덜 */
-  --ov-hero-1: rgba(0,0,0,.55);        /* hero 상단 */
-  --ov-hero-2: rgba(0,0,0,.35);        /* hero 하단 */
-  --txt-shadow: 0 2px 10px rgba(0,0,0,.28);
-
-  --story-kicker: #3a2f25;
-  --story-title:  #1f1b16;
-  --story-text:   #3f3831;
+  --muted: rgba(245, 245, 247, .78);
+  --line: rgba(255, 255, 255, .14);
+  --btn:  rgba(255, 255, 255, .14);
+  --ov-warm-1: rgba(255, 248, 235, .52);
+  --ov-warm-2: rgba(255, 248, 235, .38);
+  --txt-shadow: 0 2px 10px rgba(0, 0, 0, .24);
 }
 
 /* --------------------------------------------------
@@ -43,21 +31,16 @@ body.hr-body--main{
 body.hr-body--main .section{
   display: flex;
   align-items: center;
-  padding: 72px var(--pad);
+  padding: calc(var(--header-h) + 20px) var(--pad) 72px;
   position: relative;
   overflow: hidden;
-  background: transparent;
-  background-color: #f7f4ef;
-  /* header fixed 공간만큼 밀기 */
-  padding-top: calc(var(--header-h) + 20px);
+  background-color: var(--hr-bg-soft, #f7f4ef);
 }
 
-/* fullpage 플러그인 섹션 */
 body.hr-body--main .fp-section{
   box-sizing: border-box;
 }
 
-/* wrap: 중앙 폭만 담당 */
 body.hr-body--main .wrap{
   width: min(var(--max), 100%);
   margin: 0 auto;
@@ -77,51 +60,46 @@ body.hr-body--main .bg{
   transform: scale(1.03);
 }
 
-/* ✅ 공통 overlay: 밝은 웜톤 (동네 호프집 기본 분위기) */
 body.hr-body--main .overlay{
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    var(--ov-warm-1),
-    var(--ov-warm-2)
-  );
+  background: linear-gradient(var(--ov-warm-1), var(--ov-warm-2));
   transition: background .35s ease;
-}
-
-/* 기본 텍스트는 사진 위에서 읽히게 그림자(섹션별로 끄기도 함) */
-body.hr-body--main .kicker,
-body.hr-body--main .h1,
-body.hr-body--main .h2,
-body.hr-body--main .p{
-  text-shadow: var(--txt-shadow);
 }
 
 /* --------------------------------------------------
    3) Typography
 -------------------------------------------------- */
 body.hr-body--main .kicker{
-  color: #6e6e6e;
-  letter-spacing: .08em;
+  color: #7c6753;
+  letter-spacing: .10em;
   text-transform: uppercase;
   font-size: 12px;
+  font-weight: 900;
 }
+
 body.hr-body--main .h1{
-  font-size: clamp(34px, 4.2vw, 56px);
-  line-height: 1.08;
-  margin: 10px 0 12px;
+  font-size: clamp(32px, 4.2vw, 54px);
+  line-height: 1.12;
+  font-weight: 900;
+  margin: 10px 0 14px;
 }
+
 body.hr-body--main .h2{
-  font-size: clamp(26px, 3.2vw, 40px);
-  line-height: 1.15;
-  margin: 0 0 14px;
-  color: #2b2b2b;
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.18;
+  font-weight: 900;
+  margin: 6px 0 12px;
+  color: #1f1b16;
 }
+
 body.hr-body--main .p{
-  color: #555;
-  font-size: 16px;
+  color: #4f463d;
+  font-size: 15px;
   line-height: 1.7;
-  max-width: 52ch;
+  max-width: 54ch;
+  margin: 0;
 }
 
 /* --------------------------------------------------
@@ -129,527 +107,448 @@ body.hr-body--main .p{
 -------------------------------------------------- */
 body.hr-body--main .btns{
   display: flex;
-  gap: 12px;
+  gap: 10px;
   margin-top: 22px;
   flex-wrap: wrap;
 }
+
 body.hr-body--main .btn{
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   padding: 12px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(0, 0, 0, .08);
   border-radius: 14px;
-  background: var(--btn);
-  backdrop-filter: blur(6px);
-  transition: transform .15s ease;
-}
-body.hr-body--main .btn.primary{
-  background: rgba(255,255,255,.92);
+  background: rgba(255, 255, 255, .94);
   color: #111;
-  border-color: transparent;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 18px rgba(0, 0, 0, .06);
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
 }
+
+body.hr-body--main .btn.primary{
+  background: linear-gradient(135deg, var(--hr-brand, #ff6a2b), var(--hr-brand-sub, #ffb703));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 10px 22px rgba(255, 106, 43, .28);
+}
+
 body.hr-body--main .btn:hover{
   transform: translateY(-1px);
 }
-body.hr-body--main .btns .btn:not(.primary){
-  background: rgba(255,255,255,.92);
-  border: 1px solid rgba(0,0,0,.08);
-  color: #111;
-  box-shadow:
-    0 1px 2px rgba(0,0,0,.04),
-    0 8px 18px rgba(0,0,0,.06);
+
+body.hr-body--main .hr-heroPopupBtn{
+  background: rgba(255, 214, 102, .92);
+  color: #2b1d00;
+  border-color: rgba(255, 255, 255, .28);
 }
-/* hover/active */
-body.hr-body--main .btns .btn:not(.primary):hover{
-  background: rgba(255,255,255,.98);
-  border-color: rgba(0,0,0,.14);
-  transform: translateY(-1px);
+body.hr-body--main .hr-heroPopupBtn:hover{
+  background: #ffe082;
 }
-body.hr-body--main .btns .btn:not(.primary):active{
-  transform: translateY(0);
-}
+
 /* --------------------------------------------------
    5) Common Card / Grid / Split
 -------------------------------------------------- */
 body.hr-body--main .grid{
   display: grid;
-  gap: 14px;
-}
-body.hr-body--main .grid.cards{
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 
 body.hr-body--main .card{
-  background: rgba(255,255,255,.92);
+  background: rgba(255, 255, 255, .95);
   border-radius: 16px;
-  padding: 18px 16px;
-  box-shadow: 0 10px 24px rgba(0,0,0,.08);
-  border: 1px solid rgba(0,0,0,.06);
-}
-
-/* ✅ 전역으로 새던 card::before를 메인 범위로 고정 */
-body.hr-body--main .section[data-anchor="story"] .card:nth-child(1)::before{ content:"🍳"; }
-body.hr-body--main .section[data-anchor="story"] .card:nth-child(2)::before{ content:"🍯"; }
-body.hr-body--main .section[data-anchor="story"] .card:nth-child(3)::before{ content:"🍺"; }
-body.hr-body--main .section[data-anchor="story"] .card:nth-child(4)::before{ content:"👥"; }
-
-body.hr-body--main .card::before{
-  display: block;
-  font-size: 18px;
-  margin-bottom: 6px;
-}
-
-body.hr-body--main .section[data-anchor="story"] .grid.cards{
-  align-items: stretch;
-}
-body.hr-body--main .section[data-anchor="story"] .card{
-  min-height: 120px;
+  padding: 16px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .06);
+  border: 1px solid rgba(0, 0, 0, .06);
 }
 
 body.hr-body--main .card .t{
   font-weight: 800;
   font-size: 15px;
   color: #1f1b16;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
+
 body.hr-body--main .card .d{
   font-size: 13px;
-  color: #4b4238;
+  color: #554c43;
   line-height: 1.5;
-}
-body.hr-body--main .price{
-  margin-top: 10px;
-  font-weight: 700;
 }
 
 body.hr-body--main .split{
   display: grid;
-  grid-template-columns: 1.15fr .85fr;
-  gap: 20px;
+  grid-template-columns: 1.08fr .92fr;
+  gap: 24px;
   align-items: center;
 }
 
 body.hr-body--main .thumb{
   border-radius: 22px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(0, 0, 0, .08);
+  background: rgba(0, 0, 0, .04);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .10);
 }
+
 body.hr-body--main .thumb img{
   width: 100%;
-  height: 420px;
+  height: 410px;
   object-fit: cover;
   display: block;
 }
-body.hr-body--main .sig-link{
-  flex: 0 0 260px;
-  max-width: 260px;
-  display: block;
-  text-decoration: none;
-  color: inherit;
+
+/* 매장·무료배달 안내 섹션 */
+body.hr-body--main .s-info .info-cards{
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
+body.hr-body--main .s-info .info-card{
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+body.hr-body--main .s-info .info-card:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .09);
+}
+
+body.hr-body--main .s-info .info-card__ico{
+  font-size: 20px;
+  line-height: 1;
+  margin-bottom: 8px;
 }
 
 /* --------------------------------------------------
-   6) Badge (Common)
+   6) Badge (Hero)
 -------------------------------------------------- */
 body.hr-body--main .badgeRow{
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-top: 14px;
+  margin-top: 16px;
 }
+
 body.hr-body--main .badge{
-  padding: 8px 10px;
+  padding: 7px 12px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: rgba(255,255,255,.08);
-  color: var(--muted);
+  border: 1px solid rgba(31, 27, 22, .12);
+  background: rgba(255, 255, 255, .82);
+  color: #3a3128;
   font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
 }
 
-/* ==================================================
-   6.5) STORY 섹션 전용 (밝게 + 글씨 안 묻히게)
-================================================== */
-/* 섹션2(스토리) : 밝은 톤 유지하되, 텍스트는 또렷하게 */
-body.hr-body--main .section[data-anchor="story"] .kicker{
-  color: var(--story-kicker);
-  text-shadow: none;
-}
-body.hr-body--main .section[data-anchor="story"] .h2{
-  color: var(--story-title);
-  text-shadow: none;
-}
-body.hr-body--main .section[data-anchor="story"] .p{
-  color: var(--story-text);
-  text-shadow: none;
-  opacity: .98;
-}
-
-/* ✅ 텍스트 백플레이트: “밝은데 안 보임” 해결 */
-body.hr-body--main .section[data-anchor="story"] .wrap::before{
-  content:"";
-  position:absolute;
-  left:-14px;
-  right:-14px;
-  top:-10px;
-  height: 168px; /* kicker~문구 영역 덮는 높이 */
-  background: rgba(255,255,255,.55);
-  border: 1px solid rgba(0,0,0,.06);
-  border-radius: 16px;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 0;
-}
-body.hr-body--main .section[data-anchor="story"] .wrap > *{
-  position: relative;
-  z-index: 1;
-}
-
-/* story 카드 hover 살짝만 */
-body.hr-body--main .section[data-anchor="story"] .card:hover{
-  transform: translateY(-2px);
-  transition: .2s ease;
-}
-
-/* ==================================================
-   7) SIGNATURE (메인 섹션 전용)
-================================================== */
-
-/* SIGNATURE 헤더(타이틀 왼쪽 / 버튼 오른쪽) */
+/* --------------------------------------------------
+   7) SIGNATURE (Swiper 슬라이더)
+-------------------------------------------------- */
 body.hr-body--main .sig-head{
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 14px;
 }
-body.hr-body--main .sig-head .h2{
-  margin: 0;
-}
+body.hr-body--main .sig-head .h2{ margin: 4px 0 0; }
 
-/* '전체 메뉴 바로가기' 버튼 */
 body.hr-body--main .sig-head__link{
   margin-left: auto;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 6px;
+  padding: 10px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(0,0,0,.08);
-  background: rgba(255,255,255,.75);
-  backdrop-filter: blur(6px);
-  text-decoration: none;
+  border: 1px solid rgba(0, 0, 0, .10);
+  background: rgba(255, 255, 255, .86);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   color: #111 !important;
+  transition: background .15s ease, transform .15s ease;
 }
 body.hr-body--main .sig-head__link:hover{
-  border-color: rgba(0,0,0,.16);
-  background: rgba(255,255,255,.9);
-  color: #111 !important;
+  background: #fff;
+  border-color: rgba(255, 106, 43, .35);
+  transform: translateY(-1px);
 }
 
-/* SIGNATURE 카드 슬라이더 */
-body.hr-body--main .s-signature .sig-grid{
-  margin-top: 12px;
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 6px;
-  cursor: pointer;
-
-  align-items: flex-start;
-  -webkit-overflow-scrolling: touch;
+body.hr-body--main .sig-swiperWrap{
+  position: relative;
 }
 
-/* 비어있을 때 */
+body.hr-body--main .sig-swiper{
+  padding: 6px 4px 40px;
+  touch-action: pan-y;
+}
+
+body.hr-body--main .sig-slide{
+  height: auto;
+}
+
+body.hr-body--main .sig-link{
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
 body.hr-body--main .sig-empty{
-  padding: 18px;
-  border: 1px dashed rgba(255,255,255,.22);
-  border-radius: 14px;
-  background: rgba(255,255,255,.06);
+  padding: 28px 18px;
+  border: 1px dashed rgba(0, 0, 0, .20);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .7);
   text-align: center;
 }
 body.hr-body--main .sig-empty__title{ font-weight: 800; }
 body.hr-body--main .sig-empty__desc{ opacity: .8; margin-top: 6px; }
 
-/* 카드 */
 body.hr-body--main .sig-card{
-  scroll-snap-align: start;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 18px;
   background: #fff;
-  border: 1px solid rgba(0,0,0,.08);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 10px 24px rgba(0,0,0,.08);
-  transform: translateZ(0);
-  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  border: 1px solid rgba(0, 0, 0, .08);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .07);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
   color: #111;
 }
+
 body.hr-body--main .sig-card:hover{
-  transform: translateY(-3px);
-  border-color: rgba(255,255,255,.22);
-  background: rgba(255,255,255,.08);
+  transform: translateY(-4px);
+  border-color: rgba(255, 106, 43, .35);
+  background: #fff;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, .12);
 }
 
-/* 썸네일 */
 body.hr-body--main .sig-thumb{
   position: relative;
   aspect-ratio: 4 / 3;
-  background: rgba(0,0,0,.25);
+  background: rgba(0, 0, 0, .06);
   overflow: hidden;
-  border-radius: 16px;
 }
+
 body.hr-body--main .sig-thumb__img{
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
   filter: saturate(1.06) contrast(1.02);
-  transition: transform .25s ease;
-}
-body.hr-body--main .sig-card:hover .sig-thumb__img{
-  transform: scale(1.04);
+  transition: transform .28s ease;
 }
 
-/* 추천 배지 */
+body.hr-body--main .sig-card:hover .sig-thumb__img{
+  transform: scale(1.05);
+}
+
 body.hr-body--main .sig-badge{
   position: absolute;
   left: 12px;
   top: 12px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 800;
   background: linear-gradient(135deg, #FFD36A, #FFB703);
-  border: none;
-  box-shadow: 0 4px 10px rgba(0,0,0,.25);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .20);
   color: #111;
 }
 
-/* SOLD OUT */
 body.hr-body--main .sig-soldout{
   position: absolute;
   right: 12px;
   top: 12px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
-  background: rgba(255, 65, 54, .75);
-  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(230, 57, 70, .92);
+  color: #fff;
 }
 
-/* 본문 */
-body.hr-body--main .sig-body{ padding: 12px; }
+body.hr-body--main .sig-body{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+}
+
 body.hr-body--main .sig-top{
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
 }
+
 body.hr-body--main .sig-name{
   font-weight: 900;
-  font-size: 18px;
-  line-height: 1.2;
+  font-size: 17px;
+  line-height: 1.25;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
+
 body.hr-body--main .sig-price{
   font-weight: 900;
-  font-size: 16px;
-  opacity: .95;
+  font-size: 15px;
   white-space: nowrap;
 }
+
 body.hr-body--main .sig-desc{
   margin-top: 8px;
-  opacity: .85;
-  font-size: 14px;
-  line-height: 1.45;
-  min-height: 40px;
-}
-/* SIGNATURE 화살표 네비 */
-.s-signature .sig-wrap{
-  position: relative;
-}
-
-/* 기본은 숨김(PC는 스와이프 필요 없음) */
-.s-signature .sig-nav{
-  display: none;
-}
-/* ==================================================
-   8) HERO (첫 섹션만 어둡게)
-================================================== */
-body.hr-body--main .section.is-hero{
-  background: #0b0b0f;
-  color: #fff;
-}
-
-/* ✅ hero만 다크 오버레이로 (가독성/임팩트) */
-body.hr-body--main .section.is-hero .overlay{
-  background: linear-gradient(
-    rgba(45, 28, 15, .62),
-    rgba(45, 28, 15, .38)
-  );
-}
-
-/* hero 텍스트는 더 또렷하게 */
-body.hr-body--main .section.is-hero .kicker,
-body.hr-body--main .section.is-hero .h1,
-body.hr-body--main .section.is-hero .p{
-  text-shadow: 0 3px 14px rgba(0,0,0,.45);
-  color:#fff;
-}
-
-/* =========================
-   Quick Menu (우측 고정)
-   ========================= */
-body.hr-body--main .hr-quick{
-  position: fixed;
-  right: 18px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 9999;
-
-  width: 168px;
-  border-radius: 18px;
-  background: rgba(255,255,255,.86);
-  border: 1px solid rgba(0,0,0,.08);
-  box-shadow: 0 12px 28px rgba(0,0,0,.14);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  color: #555;
+  font-size: 13px;
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-/* 히어로에선 살짝 은은하게 */
-body.hr-body--main .hr-quick.is-on-hero{
-  opacity: .78;
-}
-
-body.hr-body--main .hr-quick__toggle{
-  width: 100%;
+body.hr-body--main .sig-meta{
+  margin-top: auto;
+  padding-top: 10px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 12px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  gap: 6px;
+  font-size: 12px;
+  color: #777;
 }
+body.hr-body--main .sig-id{ font-weight: 800; }
+body.hr-body--main .sig-dot{ opacity: .55; }
 
-body.hr-body--main .hr-quick__dot{
-  width: 10px;
-  height: 10px;
+/* Swiper 네비 버튼 & 페이지네이션 */
+body.hr-body--main .sig-navBtn{
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
-  background: rgba(0,0,0,.7);
-  flex: 0 0 auto;
-}
-body.hr-body--main .hr-quick__toggleText{
-  font-size: 13px;
-  font-weight: 800;
-  color: #1f1b16;
-}
-
-body.hr-body--main .hr-quick__list{
-  padding: 8px 10px 12px;
+  border: 1px solid rgba(0, 0, 0, .10);
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
   display: grid;
-  gap: 8px;
+  place-items: center;
+  z-index: 10;
+  transition: opacity .15s ease, transform .15s ease, background .15s ease;
 }
-
-body.hr-body--main .hr-quick__item{
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 10px;
-  border-radius: 999px;
-  text-decoration: none;
-  color: #2a241e;
-  background: rgba(0,0,0,.04);
-  border: 1px solid rgba(0,0,0,.06);
-  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+body.hr-body--main .sig-navBtn--prev{ left: -16px; }
+body.hr-body--main .sig-navBtn--next{ right: -16px; }
+body.hr-body--main .sig-navBtn::before{
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-top: 2.2px solid #222;
+  border-right: 2.2px solid #222;
+  transform: rotate(45deg);
 }
-
-body.hr-body--main .hr-quick__bullet{
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(0,0,0,.22);
-  flex: 0 0 auto;
+body.hr-body--main .sig-navBtn--prev::before{
+  transform: rotate(-135deg);
+  margin-left: 3px;
 }
-body.hr-body--main .hr-quick__label{
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+body.hr-body--main .sig-navBtn--next::before{
+  margin-right: 3px;
 }
-
-/* active */
-body.hr-body--main .hr-quick__item.is-active{
-  background: rgba(255, 120, 40, .16);              /* 후랭크 오렌지톤 */
-  border-color: rgba(255, 120, 40, .32);
-  transform: translateX(-1px);
+body.hr-body--main .sig-navBtn:hover{
+  background: #fff;
+  border-color: rgba(255, 106, 43, .40);
 }
-body.hr-body--main .hr-quick__item.is-active .hr-quick__bullet{
-  background: rgba(255, 120, 40, .95);
+body.hr-body--main .sig-navBtn.swiper-button-disabled{
+  opacity: 0;
+  pointer-events: none;
 }
-body.hr-body--main .hr-quick__item.is-active .hr-quick__label{
-  color: #1f1b16;
-}
-
-/* hover */
-body.hr-body--main .hr-quick__item:hover{
-  transform: translateX(-1px);
-  background: rgba(0,0,0,.06);
-  border-color: rgba(0,0,0,.10);
-}
-
-/* collapsed */
-body.hr-body--main .hr-quick.is-collapsed .hr-quick__list{
+body.hr-body--main .sig-navBtn.swiper-button-lock{
   display: none;
 }
 
-/* =========================
-   Top Notice (on Hero overlay)
-========================= */
-
-/* hero 기준점 */
-.section.is-hero{
-  position: relative;
+body.hr-body--main .sig-pagination{
+  bottom: 4px !important;
+}
+body.hr-body--main .sig-pagination .swiper-pagination-bullet{
+  width: 8px;
+  height: 8px;
+  background: rgba(0, 0, 0, .24);
+  opacity: 1;
+  transition: width .2s ease, background .2s ease;
+}
+body.hr-body--main .sig-pagination .swiper-pagination-bullet-active{
+  width: 22px;
+  border-radius: 999px;
+  background: var(--hr-brand, #ff6a2b);
 }
 
-/* 공지바: 레이아웃을 밀지 않고 위에 얹는다 */
-.hr-topNotice--hero{
+/* --------------------------------------------------
+   8) HERO (라이트 톤 + PC/모바일 전용 배경) + Top Notice
+-------------------------------------------------- */
+body.hr-body--main .section.is-hero{
+  position: relative;
+  background: #f6ece0;
+  color: #1f1b16;
+}
+
+body.hr-body--main .section.is-hero .bg{
+  background-image: var(--hero-bg-pc);
+  background-position: right 18%;
+  transform: none;
+}
+
+body.hr-body--main .section.is-hero .overlay{
+  background: linear-gradient(
+    90deg,
+    rgba(246, 236, 224, .92) 0%,
+    rgba(246, 236, 224, .72) 40%,
+    rgba(246, 236, 224, .08) 72%,
+    rgba(246, 236, 224, 0) 100%
+  );
+}
+
+body.hr-body--main .section.is-hero .kicker{
+  color: #8c5a32;
+  text-shadow: none;
+}
+
+body.hr-body--main .section.is-hero .h1{
+  color: #1f1b16;
+  text-shadow: none;
+}
+
+body.hr-body--main .section.is-hero .p{
+  color: #4a4036;
+  text-shadow: none;
+  font-weight: 500;
+}
+
+body.hr-body--main .hr-topNotice--hero{
   position: absolute;
   left: 0;
   right: 0;
-  top: var(--header-h, 80px); /* 헤더 높이 */
+  top: var(--header-h, 80px);
   z-index: 5;
   padding: 0;
 }
 
-/* 공지바 박스 */
-.hr-topNotice__inner{
+body.hr-body--main .hr-topNotice__inner{
   width: min(1200px, 92%);
   margin: 0 auto;
-
   display: flex;
   align-items: center;
   gap: 12px;
-
-  background: rgba(255, 214, 102, .82); /* ✅ 덜 눈부신 웜 옐로우 */
-  border: 1px solid rgba(0,0,0,.08);
+  background: rgba(255, 214, 102, .88);
+  border: 1px solid rgba(0, 0, 0, .08);
   border-radius: 14px;
   padding: 10px 12px;
-
-  color: #2b1d00; /* 완전 검정 대신 브라운 */
+  color: #2b1d00;
   backdrop-filter: blur(8px);
-  box-shadow: 0 8px 18px rgba(0,0,0,.10);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .10);
 }
 
-/* 링크/일반 */
-.hr-topNotice__link,
-.hr-topNotice__plain{
+body.hr-body--main .hr-topNotice__link,
+body.hr-body--main .hr-topNotice__plain{
   display: flex;
   align-items: center;
   gap: 10px;
@@ -659,23 +558,20 @@ body.hr-body--main .hr-quick.is-collapsed .hr-quick__list{
   text-decoration: none;
 }
 
-/* 배지 */
-.hr-topNotice__badge{
+body.hr-body--main .hr-topNotice__badge{
   display: inline-flex;
   align-items: center;
   height: 22px;
   padding: 0 10px;
   border-radius: 999px;
-
   font-size: 12px;
   font-weight: 900;
-
-  background: rgba(0,0,0,.12);
+  background: rgba(0, 0, 0, .12);
   color: #2b1d00;
+  flex: 0 0 auto;
 }
 
-/* 문구 */
-.hr-topNotice__msg{
+body.hr-body--main .hr-topNotice__msg{
   font-size: 14px;
   font-weight: 900;
   white-space: nowrap;
@@ -683,176 +579,766 @@ body.hr-body--main .hr-quick.is-collapsed .hr-quick__list{
   text-overflow: ellipsis;
 }
 
-/* 자세히 */
-.hr-topNotice__cta{
+body.hr-body--main .hr-topNotice__cta{
   margin-left: auto;
   font-size: 13px;
   font-weight: 900;
-  opacity: .7;
+  opacity: .75;
+  flex: 0 0 auto;
 }
 
-/* 닫기 버튼 */
-.hr-topNotice__close{
+body.hr-body--main .hr-topNotice__close{
   flex-shrink: 0;
   width: 34px;
   height: 34px;
   border-radius: 12px;
-
-  border: 1px solid rgba(0,0,0,.12);
-  background: rgba(255,255,255,.45);
-
-  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, .12);
+  background: rgba(255, 255, 255, .45);
   font-size: 18px;
   line-height: 1;
 }
-
-.hr-topNotice__close:hover{
-  background: rgba(255,255,255,.65);
+body.hr-body--main .hr-topNotice__close:hover{
+  background: rgba(255, 255, 255, .65);
 }
 
-/* 모바일 */
-@media (max-width: 980px){
-  .hr-topNotice__cta{
-    display: none;
-  }
-  .hr-topNotice__inner{
-    padding: 9px 10px;
-  }
+/* --------------------------------------------------
+   9) Quick Menu (우측 고정)
+-------------------------------------------------- */
+body.hr-body--main .hr-quick{
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9998;
+  width: 164px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .88);
+  border: 1px solid rgba(0, 0, 0, .08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
 }
 
+body.hr-body--main .hr-quick.is-on-hero{ opacity: .80; }
 
-/* 모바일: 작게 */
-@media (max-width: 980px){
+body.hr-body--main .hr-quick__toggle{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+}
+
+body.hr-body--main .hr-quick__dot{
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .7);
+  flex: 0 0 auto;
+}
+
+body.hr-body--main .hr-quick__toggleText{
+  font-size: 13px;
+  font-weight: 800;
+  color: #1f1b16;
+}
+
+body.hr-body--main .hr-quick__list{
+  padding: 6px 10px 12px;
+  display: grid;
+  gap: 7px;
+}
+
+body.hr-body--main .hr-quick__item{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: #2a241e;
+  background: rgba(0, 0, 0, .04);
+  border: 1px solid rgba(0, 0, 0, .06);
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+
+body.hr-body--main .hr-quick__bullet{
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .22);
+  flex: 0 0 auto;
+}
+
+body.hr-body--main .hr-quick__label{
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+body.hr-body--main .hr-quick__item.is-active{
+  background: rgba(255, 106, 43, .15);
+  border-color: rgba(255, 106, 43, .34);
+}
+body.hr-body--main .hr-quick__item.is-active .hr-quick__bullet{
+  background: var(--hr-brand, #ff6a2b);
+}
+body.hr-body--main .hr-quick__item.is-active .hr-quick__label{
+  color: #1f1b16;
+  font-weight: 800;
+}
+
+body.hr-body--main .hr-quick__item:hover{
+  transform: translateX(-1px);
+  background: rgba(0, 0, 0, .06);
+}
+
+body.hr-body--main .hr-quick.is-collapsed .hr-quick__list{
+  display: none;
+}
+
+/* --------------------------------------------------
+   10) Main Seasonal / Event Popup Modal (Swiper)
+-------------------------------------------------- */
+html.is-modal-open{ overflow: hidden; }
+
+.hr-popup{
+  position: fixed;
+  inset: 0;
+  z-index: 10070;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.hr-popup.is-open{
+  display: flex;
+}
+
+.hr-popup__backdrop{
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .58);
+  backdrop-filter: blur(3px);
+}
+
+.hr-popup__dialog{
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #141414;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .42);
+  animation: hrPopupIn .22s ease;
+}
+
+@keyframes hrPopupIn{
+  from{ opacity: 0; transform: translateY(10px) scale(.98); }
+  to{ opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hr-popup__closeX{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 15;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hr-popup__closeX:hover{
+  background: rgba(0, 0, 0, .82);
+}
+
+.hr-popup__swiper{
+  width: 100%;
+  background: #141414;
+}
+
+.hr-popup__slide{
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #141414;
+}
+
+.hr-popup__media,
+.hr-popup__mediaLink{
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: #141414;
+}
+
+.hr-popup__img{
+  width: 100%;
+  height: auto;
+  max-height: 68vh;
+  max-height: 68dvh;
+  object-fit: contain;
+  display: block;
+}
+
+.hr-popup__badge{
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--hr-brand, #ff6a2b), var(--hr-brand-sub, #ffb703));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .28);
+}
+
+.hr-popup__linkHint{
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, .80);
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  backdrop-filter: blur(4px);
+}
+
+.hr-popup__arrow{
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .48);
+  color: #fff !important;
+}
+.hr-popup__arrow::after{
+  font-size: 14px !important;
+  font-weight: 900;
+}
+
+.hr-popup__pagination{
+  bottom: 10px !important;
+}
+.hr-popup__pagination .swiper-pagination-bullet{
+  background: rgba(255, 255, 255, .55);
+  opacity: 1;
+}
+.hr-popup__pagination .swiper-pagination-bullet-active{
+  background: var(--hr-brand-sub, #ffb703);
+}
+
+.hr-popup__foot{
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-top: 1px solid rgba(0, 0, 0, .08);
+}
+
+.hr-popup__footBtn{
+  flex: 1;
+  height: 48px;
+  border: 0;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+  font-weight: 800;
+}
+.hr-popup__footBtn:hover{
+  background: #f6f6f6;
+}
+.hr-popup__footBtn--mute{
+  color: #666;
+  font-weight: 700;
+}
+.hr-popup__footDiv{
+  width: 1px;
+  height: 20px;
+  background: #e5e5e5;
+  flex: 0 0 auto;
+}
+
+/* --------------------------------------------------
+   11) Store Status Badge + Auto Toggle + Location Tabs
+-------------------------------------------------- */
+body.hr-body--main .hr-storeStatus{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 1px solid rgba(0, 0, 0, .08);
+  background: rgba(255, 255, 255, .92);
+  color: #111;
+}
+
+body.hr-body--main .hr-storeStatus--hero{
+  margin-bottom: 14px;
+  background: rgba(17, 17, 17, .64);
+  border-color: rgba(255, 255, 255, .20);
+  color: #fff !important;
+  backdrop-filter: blur(8px);
+}
+
+body.hr-body--main .hr-storeStatus--sm{
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+body.hr-body--main .hr-storeStatus__dot{
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+body.hr-body--main .hr-storeStatus.is-open .hr-storeStatus__dot{
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, .28);
+  animation: hrPulse 1.8s infinite;
+}
+body.hr-body--main .hr-storeStatus.is-before .hr-storeStatus__dot{
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, .25);
+}
+body.hr-body--main .hr-storeStatus.is-closed .hr-storeStatus__dot{
+  background: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, .28);
+}
+
+@keyframes hrPulse{
+  0%, 100%{ box-shadow: 0 0 0 3px rgba(34, 197, 94, .26); }
+  50%{ box-shadow: 0 0 0 7px rgba(34, 197, 94, .06); }
+}
+
+body.hr-body--main .hr-storeStatus__sep{ opacity: .5; }
+body.hr-body--main .hr-storeStatus__detail{ font-weight: 600; opacity: .9; }
+
+/* 대표 메뉴 헤더 액션 + 일시정지 버튼 */
+body.hr-body--main .sig-head__actions{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+body.hr-body--main .sig-autoBtn{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, .10);
+  background: rgba(255, 255, 255, .84);
+  color: #333;
+  font-size: 12px;
+  font-weight: 800;
+}
+body.hr-body--main .sig-autoBtn:hover{ background: #fff; }
+body.hr-body--main .sig-autoBtn.is-paused{
+  border-color: rgba(255, 106, 43, .45);
+  color: var(--hr-brand, #ff6a2b);
+}
+
+/* 오시는 길 카드 & 탭 */
+body.hr-body--main .s-location .loc-card{
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+body.hr-body--main .s-location .loc-card__top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, .06);
+}
+
+body.hr-body--main .s-location .loc-row{
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.hr-body--main .s-location .loc-label{
+  width: 58px;
+  flex: 0 0 auto;
+  font-weight: 800;
+  color: #777;
+}
+
+body.hr-body--main .s-location .loc-val{
+  flex: 1;
+  min-width: 0;
+  color: #222;
+  font-weight: 700;
+}
+
+body.hr-body--main .s-location .loc-muted{
+  font-style: normal;
+  font-weight: 500;
+  color: #666;
+}
+
+body.hr-body--main .s-location .loc-copyBtn{
+  margin-left: 6px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, .14);
+  background: #fafafa;
+  color: #222;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+body.hr-body--main .s-location .loc-copyBtn:hover{
+  border-color: var(--hr-brand, #ff6a2b);
+  color: var(--hr-brand, #ff6a2b);
+}
+
+body.hr-body--main .s-location .loc-tel{
+  color: #111;
+  font-weight: 900;
+  font-size: 15px;
+}
+
+body.hr-body--main .s-location .loc-subLink{
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--hr-brand, #ff6a2b);
+}
+
+body.hr-body--main .s-location .loc-holidayHint{
+  margin-top: 4px;
+  font-size: 12px;
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* 약도 / 매장 외관 탭 박스 */
+body.hr-body--main .s-location .loc-media{
+  background: #fff;
+  border-radius: 22px;
+  border: 1px solid rgba(0, 0, 0, .08);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .10);
+  overflow: hidden;
+}
+
+body.hr-body--main .s-location .loc-tabs{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f5f2ed;
+  padding: 6px;
+  gap: 6px;
+}
+
+body.hr-body--main .s-location .loc-tab{
+  height: 40px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #555;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+body.hr-body--main .s-location .loc-tab.is-active{
+  background: #fff;
+  color: #111;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+}
+
+body.hr-body--main .s-location .loc-panel{
+  width: 100%;
+  height: 360px;
+  background: #f3f3f3;
+}
+
+body.hr-body--main .s-location .loc-mapFrame{
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+body.hr-body--main .s-location .loc-photo{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------
+   12) Responsive & Quick Menu 겹침 해결
+-------------------------------------------------- */
+@media (min-width: 1025px) and (max-width: 1559px){
   body.hr-body--main .hr-quick{
-    right: 10px;
-    width: 140px;
-    border-radius: 16px;
+    width: 44px;
+    right: 12px;
+    border-radius: 999px;
+    overflow: visible;
+    padding: 8px 0;
   }
-  body.hr-body--main .hr-quick__label{ font-size: 13px; }
 
-  /* 리스트는 기본 숨김 */
-  .hr-quick__list{
+  body.hr-body--main .hr-quick__toggle{
     display: none;
   }
 
-  /* 접힌 상태 UI */
-  .hr-quick.is-collapsed .hr-quick__list{
-    display: none;
+  body.hr-body--main .hr-quick__list{
+    display: grid !important;
+    padding: 4px 0;
+    gap: 6px;
+    justify-items: center;
   }
 
-  /* 토글 버튼은 항상 보이게 */
-  .hr-quick__toggle{
-    padding: 10px 12px;
+  body.hr-body--main .hr-quick__item{
+    position: relative;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  body.hr-body--main .hr-quick__item:hover{
+    transform: none;
+    background: rgba(0, 0, 0, .06);
+  }
+
+  body.hr-body--main .hr-quick__label{
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%) translateX(4px);
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(17, 17, 17, .92);
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+
+  body.hr-body--main .hr-quick__item:hover .hr-quick__label,
+  body.hr-body--main .hr-quick__item:focus .hr-quick__label{
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
   }
 }
 
+@media (max-width: 1320px){
+  body.hr-body--main .sig-navBtn--prev{ left: 6px; }
+  body.hr-body--main .sig-navBtn--next{ right: 6px; }
+}
 
-/* ==================================================
-   9) Responsive (메인 전용)
-================================================== */
-@media (max-width: 980px){
-  body.hr-body--main .grid.cards{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.hr-body--main .split{ grid-template-columns: 1fr; }
-  body.hr-body--main .thumb img{ height: 15rem; }
-
-  /* 태블릿에서 signature 카드 살짝 줄이기 */
-  body.hr-body--main .sig-card{ flex-basis: 240px; }
-
-  /* story 백플레이트 높이 살짝 증가(줄바꿈 대비) */
-  body.hr-body--main .section[data-anchor="story"] .wrap::before{
-    height: 190px;
+@media (max-width: 1024px){
+  body.hr-body--main .hr-quick{
+    display: none !important;
   }
 }
 
-/* SIGNATURE 모바일 슬라이더 */
 @media (max-width: 980px){
+  body.hr-body--main .section{
+    padding: calc(var(--header-h) + 16px) 16px 68px;
+  }
+
+  body.hr-body--main .split{
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  body.hr-body--main .thumb img{
+    height: 210px;
+  }
+
+  body.hr-body--main .hr-topNotice__cta{ display: none; }
+  body.hr-body--main .hr-topNotice__inner{ padding: 9px 10px; }
+
   body.hr-body--main .sig-head{
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
+  body.hr-body--main .sig-head__link{ margin-left: 0; }
+  body.hr-body--main .sig-head__actions{ margin-left: 0; }
 
-  body.hr-body--main .s-signature .sig-grid{
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x mandatory;
-    padding: 2px 0 10px;
-    margin-top: 14px;
+  body.hr-body--main .sig-navBtn--prev{ left: 4px; }
+  body.hr-body--main .sig-navBtn--next{ right: 4px; }
+  body.hr-body--main .sig-navBtn{
+    width: 34px;
+    height: 34px;
+  }
+
+  body.hr-body--main .sig-thumb{ aspect-ratio: 16 / 10; }
+  body.hr-body--main .sig-name{ font-size: 16px; }
+  body.hr-body--main .sig-price{ font-size: 14px; }
+  body.hr-body--main .s-location .loc-panel{ height: 240px; }
+}
+
+/* 모바일 전용 Hero: 상단 공지 겹침 차단 + 전용 세로 배경 */
+@media (max-width: 768px){
+  body.hr-body--main .section.is-hero{
+    background: #f5ede0;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+
+  /* 공지를 흐름 안으로 넣어 겹침 원천 차단 (닫으면 본문이 자연스럽게 올라옴) */
+  body.hr-body--main .hr-topNotice--hero{
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
     width: 100%;
-    max-width: 100%;
-    touch-action: pan-x;
+    margin: 8px 0 10px;
+    z-index: 3;
   }
 
-  body.hr-body--main .s-signature .sig-grid::-webkit-scrollbar{ height: 6px; }
-  body.hr-body--main .s-signature .sig-grid::-webkit-scrollbar-thumb{
-    background: rgba(255,255,255,.18);
-    border-radius: 999px;
+  body.hr-body--main .hr-topNotice__inner{
+    width: 100%;
+    padding: 8px 10px;
+    gap: 8px;
   }
 
-  body.hr-body--main .s-signature .sig-card{ flex: 0 0 92%; scroll-snap-align: start;}
-  body.hr-body--main .s-signature .sig-grid::after{ content:""; flex: 0 0 8%; }
-
-  body.hr-body--main .s-signature .sig-thumb{ aspect-ratio: 16 / 9; }
-  body.hr-body--main .s-signature .sig-name{ font-size: 16px; }
-  body.hr-body--main .s-signature .sig-price{ font-size: 14px; }
-
-  body.hr-body--main .s-signature .sig-desc{
+  body.hr-body--main .hr-topNotice__msg{
     font-size: 13px;
-    line-height: 1.35;
-    min-height: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
-  body.hr-body--main .s-signature .sig-empty{
-    flex: 0 0 92%;
-    scroll-snap-align: start;
+  body.hr-body--main .hr-topNotice__close{
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
   }
 
-  /* 모바일에서 story 텍스트 영역 높이 더 */
-  body.hr-body--main .section[data-anchor="story"] .wrap::before{
-    height: 210px;
+  body.hr-body--main .section.is-hero .wrap{
+    padding-top: 6px;
   }
-  body.hr-body--main .sig-head__link{margin-left:0;}
-    /* 화살표 버튼 */
-  .s-signature .sig-nav{
-    display: grid;
-    place-items: center;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    border: 0;
-    cursor: pointer;
-    z-index: 6;
 
-    background: rgba(0,0,0,.55);
-    box-shadow: 0 10px 20px rgba(0,0,0,.18);
+  body.hr-body--main .section.is-hero .bg{
+    background-image: var(--hero-bg-mo);
+    background-color: #f5ede0;
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+    background-position: center bottom;
+    transform: none;
   }
-  .s-signature .sig-nav--prev{ left: 6px; }
-  .s-signature .sig-nav--next{ right: 6px; }
 
-  /* 화살표 모양 */
-  .s-signature .sig-nav::before{
-    content: "";
-    width: 10px;
-    height: 10px;
-    border-top: 2px solid #fff;
-    border-right: 2px solid #fff;
-    transform: rotate(45deg);
+  body.hr-body--main .section.is-hero .overlay{
+    background: linear-gradient(
+      180deg,
+      rgba(245, 237, 224, .68) 0%,
+      rgba(245, 237, 224, .24) 44%,
+      rgba(245, 237, 224, 0) 58%
+    );
   }
-  .s-signature .sig-nav--prev::before{ transform: rotate(-135deg); }
 
-  /* 버튼이 카드 위를 가릴 수 있으니 카드 리스트 좌우 패딩 */
-  body.hr-body--main .s-signature .sig-grid{
-    padding-left: 46px;
-    padding-right: 46px;
+  /* 모바일 히어로 여백 압축 (음식 영역과 겹침 방지) */
+  body.hr-body--main .section.is-hero .hr-storeStatus--hero{
+    margin-bottom: 8px;
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+
+  body.hr-body--main .section.is-hero .kicker{
+    font-size: 11px;
+  }
+
+  body.hr-body--main .section.is-hero .h1{
+    font-size: 27px;
+    line-height: 1.16;
+    margin: 6px 0 8px;
+  }
+
+  body.hr-body--main .section.is-hero .p{
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  body.hr-body--main .section.is-hero .btns{
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  body.hr-body--main .section.is-hero .btn{
+    padding: 10px 13px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  body.hr-body--main .section.is-hero .badgeRow{
+    margin-top: 10px;
+    gap: 6px;
+  }
+
+  body.hr-body--main .section.is-hero .badge{
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+}
+
+/* 화면 높이가 아주 작은 모바일(iPhone SE 등) 겹침 방지 */
+@media (max-width: 768px) and (max-height: 700px){
+  body.hr-body--main .section.is-hero .badgeRow{
+    display: none;
+  }
+}
+
+@media (max-width: 560px){
+  body.hr-body--main .hr-storeStatus__detail,
+  body.hr-body--main .hr-storeStatus__sep{
+    display: none;
+  }
+
+  body.hr-body--main .s-info .info-cards{
+    gap: 8px;
+  }
+  body.hr-body--main .s-info .info-card{
+    padding: 12px;
+  }
+  body.hr-body--main .s-info .info-card__ico{
+    font-size: 18px;
+    margin-bottom: 5px;
+  }
+  body.hr-body--main .card .t{ font-size: 14px; }
+  body.hr-body--main .card .d{ font-size: 12px; }
+
+  .hr-popup__img{
+    max-height: 62dvh;
   }
 }

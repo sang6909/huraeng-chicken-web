@@ -1,37 +1,39 @@
 @charset "UTF-8";
 
-/* 로그인 페이지 배경: 너무 하얗지 않게 */
 .page-login{
   background: #f6f6f4;
 }
 
-/* 가운데 정렬(헤더 높이 고려) */
 .page-login .hr-content{
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-top: calc(var(--header-h) + 24px);
+  padding-bottom: calc(var(--footer-mini-h) + 36px);
 }
 
-/* wrapper */
 .page-login .login-wrap{
   width: 100%;
   display: flex;
   justify-content: center;
-  margin-top:10rem;
 }
 
-/* 카드: 밝은 톤 + 눈부심 줄인 텍스트 */
 .page-login .login-card{
   width: min(420px, 100%);
   background: #fff;
   border-radius: 14px;
   padding: 34px 28px;
   border: 1px solid #eee;
-  box-shadow: 0 12px 34px rgba(0,0,0,.12);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .12);
   color: #2b2b2b;
 }
 
-/* 타이틀/서브 */
+.page-login .login-card.reset{
+  border-top: 4px solid #e60000;
+}
+
 .page-login .login-title{
   margin: 0;
   text-align: center;
@@ -43,12 +45,19 @@
 .page-login .login-sub{
   margin: 6px 0 18px;
   text-align: center;
-  color: #8a8a8a; /* ✅ 눈부심 줄임 */
+  color: #8a8a8a;
   font-weight: 600;
   font-size: 13px;
 }
 
-/* 에러 */
+.page-login .login-desc{
+  margin-top: 12px;
+  font-size: 14px;
+  color: #555;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .page-login .login-error{
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -60,74 +69,6 @@
   text-align: center;
 }
 
-/* 폼 그룹 */
-.page-login .form-group{ margin-top: 14px; }
-
-.page-login .form-group label{
-  display: block;
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #6f6f6f; /* ✅ 라벨 톤다운 */
-}
-
-/* 인풋: 하늘색(눈부심) 제거 → 회백색 */
-.page-login .form-group input{
-  width: 100%;
-  padding: 11px 12px;
-  background: #f4f6f8; /* ✅ 눈 편한 색 */
-  border: 1px solid #d8d8d8;
-  border-radius: 10px;
-  font-size: 14px;
-  color: #222;
-  box-sizing: border-box;
-}
-
-.page-login .form-group input:focus{
-  outline: 2px solid rgba(230,0,0,.18);
-  border-color: rgba(230,0,0,.35);
-}
-
-/* 로그인 버튼 */
-.page-login .btn-login{
-  width: 100%;
-  margin-top: 18px;
-  padding: 12px;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(90deg, #ff3b3b, #e60000);
-  color: #fff;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.page-login .btn-login:hover{ filter: brightness(.98); }
-
-/* 재발송 버튼 */
-.page-login .btn-resend{
-  width: 100%;
-  margin: 8px 0 12px;
-  padding: 10px 12px;
-  border: 1px solid #e7e7e7;
-  border-radius: 12px;
-  background: #fff;
-  color: #333;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.page-login .btn-resend:hover{ background: #fafafa; }
-
-/* 안내/설명 텍스트 */
-.page-login .login-desc{
-  margin-top: 12px;
-  font-size: 14px;
-  color: #555;
-  line-height: 1.5;
-  text-align: center;
-}
-
-/* 안내 메시지 (성공/정보) */
 .page-login .login-info{
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -139,46 +80,89 @@
   text-align: center;
 }
 
-/* 비밀번호 재설정 화면 강조 */
-.page-login .login-card.reset{
-  border-top: 4px solid #e60000;
-}
-
-/* 아이디 찾기  메일 발송 안내 페이지*/
-.login-ok{
+.page-login .login-ok{
   margin: 10px 0 14px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(34,197,94,.35);
-  background: rgba(34,197,94,.10);
+  border: 1px solid rgba(34, 197, 94, .35);
+  background: rgba(34, 197, 94, .10);
   font-size: 14px;
   line-height: 1.4;
 }
 
-/* 하단 링크 */
-.login-links {
+.page-login .form-group{
+  margin-top: 14px;
+}
+
+.page-login .form-group label{
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6f6f6f;
+}
+
+.page-login .form-group input{
+  width: 100%;
+  padding: 11px 12px;
+  background: #f4f6f8;
+  border: 1px solid #d8d8d8;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #222;
+}
+
+.page-login .form-group input:focus{
+  outline: 2px solid rgba(230, 0, 0, .18);
+  border-color: rgba(230, 0, 0, .35);
+}
+
+.page-login .btn-login{
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ff3b3b, #e60000);
+  color: #fff;
+  font-weight: 800;
+}
+.page-login .btn-login:hover{ filter: brightness(.98); }
+
+.page-login .btn-resend{
+  width: 100%;
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e7e7e7;
+  border-radius: 12px;
+  background: #fff;
+  color: #333;
+  font-weight: 700;
+}
+.page-login .btn-resend:hover{ background: #fafafa; }
+
+.page-login .login-links{
   margin-top: 16px;
   text-align: center;
   font-size: 13px;
 }
 
-.login-links a {
+.page-login .login-links a{
   color: #666;
   text-decoration: none;
 }
-
-.login-links a:hover {
+.page-login .login-links a:hover{
   color: #111;
   text-decoration: underline;
 }
 
-.login-links .divider {
+.page-login .login-links .divider{
   margin: 0 6px;
   color: #ccc;
 }
 
-@media (max-width: 480px) {
-  .login-links {
-    font-size: 12px;
-  }
+@media (max-width: 480px){
+  .page-login .login-card{ padding: 26px 20px; }
+  .page-login .form-group input{ font-size: 16px; }
+  .page-login .login-links{ font-size: 12px; }
 }

@@ -13,23 +13,23 @@
     <c:if test="${not empty errorMsg}">
       <div class="board-alert board-alert--error">
         <div class="board-alert__title">확인 실패</div>
-        <div class="board-alert__desc">${errorMsg}</div>
+        <div class="board-alert__desc"><c:out value="${errorMsg}"/></div>
       </div>
     </c:if>
 
     <div class="board-card" style="padding:18px;">
       <form method="post" action="<c:url value='/board/qna/checkPw.do'/>" class="post-form">
-        <input type="hidden" name="postId" value="${postId}"/>
-	  <c:if test="${not empty next}">
-	  	<input type="hidden" name="next" value="${next}" />
-	  </c:if>
+        <input type="hidden" name="postId" value="<c:out value='${postId}'/>"/>
+        <c:if test="${not empty next}">
+          <input type="hidden" name="next" value="<c:out value='${next}'/>" />
+        </c:if>
 
         <div class="form-row">
           <label class="form-label" for="password">비밀번호</label>
           <input class="form-input" type="password" id="password" name="password" required />
         </div>
 
-        <div class="post-foot" style="justify-content:flex-end;">
+        <div class="post-foot" style="padding:0; margin-top:12px;">
           <a class="btn btn--ghost" href="<c:url value='/board/qna/list.do?tab=qna'/>">목록</a>
           <button class="btn" type="submit">확인</button>
         </div>
