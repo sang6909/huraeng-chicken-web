@@ -1210,23 +1210,54 @@ body.hr-body--main .s-location .loc-photo{
   body.hr-body--main .s-location .loc-panel{ height: 240px; }
 }
 
-/* 모바일 전용 Hero: 상단 공지 겹침 차단 + 전용 세로 배경 */
+/* --------------------------------------------------
+   13) 실제 모바일(<= 768px): fullPage 미사용 자연 스크롤 + 전용 세로 배경
+-------------------------------------------------- */
 @media (max-width: 768px){
+  html,
+  body.hr-body--main,
+  body.hr-body--main #fullpage,
+  body.hr-body--main .fp-section,
+  body.hr-body--main .fp-tableCell{
+    height: auto !important;
+    min-height: 0 !important;
+    transform: none !important;
+    overflow: visible !important;
+    touch-action: pan-y !important;
+  }
+
+  /* 헤더 배경이 반투명해 글씨가 비쳐 보이는 것 방지 */
+  .hr-header{
+    background: rgba(255, 255, 255, .98) !important;
+  }
+
+  body.hr-body--main .section{
+    display: block;
+    padding: 28px 16px 40px;
+    scroll-margin-top: calc(var(--header-h, 80px) + 12px);
+  }
+
+  /* 첫 번째 히어로 섹션 */
   body.hr-body--main .section.is-hero{
-    background: #f5ede0;
+    display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: stretch;
+    min-height: calc(100dvh - 64px);
+    padding-top: calc(var(--header-h, 80px) + 10px);
+    padding-bottom: 92px;
+    background: #f5ede0;
+    overflow: hidden;
   }
 
-  /* 공지를 흐름 안으로 넣어 겹침 원천 차단 (닫으면 본문이 자연스럽게 올라옴) */
+  /* 공지를 흐름 안으로 넣어 겹침 원천 차단 */
   body.hr-body--main .hr-topNotice--hero{
     position: relative;
     top: auto;
     left: auto;
     right: auto;
     width: 100%;
-    margin: 8px 0 10px;
+    margin: 4px 0 10px;
     z-index: 3;
   }
 
@@ -1247,7 +1278,7 @@ body.hr-body--main .s-location .loc-photo{
   }
 
   body.hr-body--main .section.is-hero .wrap{
-    padding-top: 6px;
+    padding-top: 4px;
   }
 
   body.hr-body--main .section.is-hero .bg{
@@ -1268,7 +1299,7 @@ body.hr-body--main .s-location .loc-photo{
     );
   }
 
-  /* 모바일 히어로 여백 압축 (음식 영역과 겹침 방지) */
+  /* 모바일 히어로 여백 압축 */
   body.hr-body--main .section.is-hero .hr-storeStatus--hero{
     margin-bottom: 8px;
     padding: 5px 11px;
@@ -1310,6 +1341,15 @@ body.hr-body--main .s-location .loc-photo{
     padding: 5px 10px;
     font-size: 12px;
   }
+
+  body.hr-body--main .s-info .thumb img{
+    height: 190px;
+  }
+
+  /* 마지막 섹션(오시는 길): 하단 액션바 + 사업자정보 토글 + 카톡 버튼 여백 확보 */
+  body.hr-body--main .section.s-location{
+    padding-bottom: calc(140px + env(safe-area-inset-bottom));
+  }
 }
 
 /* 화면 높이가 아주 작은 모바일(iPhone SE 등) 겹침 방지 */
@@ -1340,5 +1380,27 @@ body.hr-body--main .s-location .loc-photo{
 
   .hr-popup__img{
     max-height: 62dvh;
+  }
+}
+/* ===== 모바일 Hero 설명 문구 가독성 보강 ===== */
+@media (max-width: 768px){
+  body.hr-body--main .section.is-hero .bg{
+    background-position: center calc(100% + 56px);
+  }
+
+  body.hr-body--main .section.is-hero .overlay{
+    background: linear-gradient(
+      180deg,
+      rgba(245, 237, 224, .96) 0%,
+      rgba(245, 237, 224, .92) 48%,
+      rgba(245, 237, 224, .35) 64%,
+      rgba(245, 237, 224, 0) 78%
+    );
+  }
+
+  body.hr-body--main .section.is-hero .p{
+    color: #2f261e;
+    font-weight: 600;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .75);
   }
 }

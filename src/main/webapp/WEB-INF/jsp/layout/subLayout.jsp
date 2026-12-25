@@ -61,7 +61,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="<c:url value='/favicon-32.png'/>">
 <link rel="icon" type="image/png" sizes="16x16" href="<c:url value='/favicon-16.png'/>">
 
-<c:set var="assetVer" value="20261225_7" />
+<c:set var="assetVer" value="20261225_11" />
 
 <!-- 공통 CSS -->
 <link rel="stylesheet" href="<c:url value='/css/common/common.css'><c:param name='v' value='${assetVer}'/></c:url>">
