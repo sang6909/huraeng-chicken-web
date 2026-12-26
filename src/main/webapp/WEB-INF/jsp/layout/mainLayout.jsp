@@ -87,7 +87,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="<c:url value='/favicon-32.png'/>">
 <link rel="icon" type="image/png" sizes="16x16" href="<c:url value='/favicon-16.png'/>">
 
-<c:set var="assetVer" value="20261226_3" />
+<c:set var="assetVer" value="20261226_4" />
 
 <link rel="stylesheet" href="<c:url value='/css/main/jquery.fullpage.css'/>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">

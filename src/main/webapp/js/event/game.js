@@ -898,9 +898,16 @@ function renderLeaderboard(rows) {
     handleHit();
   });
 
-  document.addEventListener('keydown', function (e) {
-    if (e.code === 'Space' && state.mode === 'playing') {
+ document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+
+    var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (state.mode === 'playing' || state.mode === 'countdown') {
       e.preventDefault();
+    }
+    if (state.mode === 'playing' && !e.repeat) {
       handleHit();
     }
   });
