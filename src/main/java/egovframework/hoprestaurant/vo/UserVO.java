@@ -20,6 +20,10 @@ public class UserVO {
 	private String role;
 	private String useYn;
 
+	// 소셜 로그인 구분 (LOCAL / KAKAO / NAVER)
+	private String oauthProvider;
+	private String oauthId;
+
 	private String emailVerifiedYn;
 	private String emailVerifyTokenHash;
 	private String pwdResetTokenHash;
@@ -31,7 +35,7 @@ public class UserVO {
 	private Date regDt;
 	private Date updDt;
 
-	// ====== 추가 (로그인 보안/운영) ======
+	// 로그인 보안/운영
 	private Integer loginFailCnt;
 	private Date loginLockUntilDt;
 	private Date lastLoginDt;
@@ -131,6 +135,22 @@ public class UserVO {
 
 	public void setUseYn(String useYn) {
 		this.useYn = useYn;
+	}
+
+	public String getOauthProvider() {
+		return oauthProvider;
+	}
+
+	public void setOauthProvider(String oauthProvider) {
+		this.oauthProvider = oauthProvider;
+	}
+
+	public String getOauthId() {
+		return oauthId;
+	}
+
+	public void setOauthId(String oauthId) {
+		this.oauthId = oauthId;
 	}
 
 	public String getEmailVerifiedYn() {
@@ -236,5 +256,4 @@ public class UserVO {
 	public void setPwdResetExpiresDt(Date pwdResetExpiresDt) {
 		this.pwdResetExpiresDt = pwdResetExpiresDt;
 	}
-
 }

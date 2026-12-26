@@ -7,42 +7,36 @@
    0) Design Tokens (전역 확장용 변수)
 ================================================== */
 :root{
-  /* Typography */
   --font-sans: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 
-  /* Layout */
   --wrap: 1200px;
-  --header-h: 80px;
+  --header-h: 76px;
   --footer-mini-h: 56px;
 
-  /* Brand & Semantic Colors */
   --hr-brand: #ff6a2b;
   --hr-brand-sub: #ffb703;
   --hr-brand-grad: linear-gradient(135deg, var(--hr-brand), var(--hr-brand-sub));
-  --hr-accent-red: #c81e1e;
+  --hr-brand-soft: rgba(255, 106, 43, .11);
+  --hr-accent-red: #c2410c;
   --hr-danger: #e11;
   --hr-ok: #1f7a3a;
 
-  /* Surface & Text */
   --hr-bg: #ffffff;
   --hr-bg-soft: #f7f4ef;
-  --hr-text: #111111;
-  --hr-text-muted: rgba(17, 17, 17, .65);
-  --hr-line: rgba(0, 0, 0, .08);
-  --hr-line-strong: rgba(0, 0, 0, .14);
+  --hr-text: #1f1b16;
+  --hr-text-muted: rgba(31, 27, 22, .65);
+  --hr-line: rgba(31, 27, 22, .08);
+  --hr-line-strong: rgba(31, 27, 22, .14);
 
-  /* Radius */
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
   --radius-pill: 999px;
 
-  /* Shadows */
   --shadow-sm: 0 6px 18px rgba(0, 0, 0, .06);
   --shadow-md: 0 12px 28px rgba(0, 0, 0, .10);
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, .22);
 
-  /* Z-index Layers */
   --z-footer: 9997;
   --z-header: 9999;
   --z-dropdown: 10000;
@@ -97,7 +91,7 @@ input, select, textarea{
 }
 
 /* ==================================================
-   2) Header (고정)
+   2) Header (고정 · 브랜드 오렌지/골드 톤 + 한 줄 안정화)
 ================================================== */
 .hr-header{
   position: fixed;
@@ -105,8 +99,10 @@ input, select, textarea{
   left: 0;
   right: 0;
   height: var(--header-h);
-  background: rgba(255, 255, 255, .95);
-  border-bottom: 1px solid #eee;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(31, 27, 22, .08);
   color: var(--hr-text);
   z-index: var(--z-header);
 }
@@ -118,11 +114,11 @@ input, select, textarea{
 
 .hr-header__inner{
   height: 100%;
-  width: min(var(--wrap), 92%);
+  width: min(var(--wrap), 94%);
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
 .hr-header__logo{
@@ -132,7 +128,7 @@ input, select, textarea{
 }
 
 .hr-header__logoImg{
-  height: 44px;
+  height: 42px;
   width: auto;
   display: block;
 }
@@ -140,39 +136,128 @@ input, select, textarea{
 .hr-header__nav{
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
 }
 
-.hr-header__user{
+.hr-header__nav > a,
+.hr-header__nav .hr-navLink{
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  color: var(--hr-text);
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background .14s ease, color .14s ease;
+}
+
+.hr-header__nav > a:hover,
+.hr-header__nav > a:focus,
+.hr-header__nav .hr-navLink:hover,
+.hr-header__nav .hr-navLink:focus{
+  background: var(--hr-brand-soft);
+  color: var(--hr-accent-red);
+}
+
+.hr-header__nav > a.is-active,
+.hr-navItem--dropdown[data-active="true"] > .hr-navLink{
+  background: var(--hr-brand-soft);
+  color: var(--hr-accent-red) !important;
+  font-weight: 800;
+}
+
+.hr-navCaret{
+  font-size: 11px;
+  opacity: .55;
+  line-height: 1;
+}
+
+/* 우측 영역 (검색 + 유저 + 모바일 토글) */
+.hr-header__right{
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex: 0 0 auto;
 }
 
-.hr-header__userName{
-  font-size: 13px;
-  opacity: .85;
+.hr-header__user{
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.hr-header__nav a,
-.hr-header__user a{
-  padding: 8px 10px;
-  border-radius: 8px;
+.hr-userLink{
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #4f463d;
+  white-space: nowrap;
+}
+.hr-userLink:hover{
+  background: rgba(31, 27, 22, .05);
   color: var(--hr-text);
 }
 
-.hr-header .hr-header__nav a:hover,
-.hr-header .hr-header__nav a:focus,
-.hr-header .hr-header__user a:hover,
-.hr-header .hr-header__user a:focus{
-  background: rgba(200, 30, 30, .08);
+.hr-userJoinBtn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--hr-brand-grad);
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(255, 106, 43, .22);
+  transition: transform .12s ease, filter .14s ease;
+}
+.hr-userJoinBtn:hover{
+  transform: translateY(-1px);
+  filter: brightness(.98);
 }
 
-.hr-header .hr-header__nav a.is-active,
-.hr-header .hr-header__user a.is-active{
-  background: rgba(200, 30, 30, .14);
-  font-weight: 700;
+/* 로그인 후 PC 유저 드롭다운 버튼 */
+.hr-userPill{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(31, 27, 22, .12);
+  background: #faf7f2;
+  color: var(--hr-text);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background .14s ease, border-color .14s ease;
+}
+.hr-userPill:hover{
+  background: #fff4e8;
+  border-color: rgba(255, 106, 43, .38);
+}
+.hr-userPill__dot{
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+.hr-userPill__name{
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* join / login 페이지 상단 미니 네비 */
@@ -187,22 +272,25 @@ input, select, textarea{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  border: 1px solid #e6e6e6;
-  border-radius: 12px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #e4ddd3;
+  border-radius: var(--radius-pill);
   background: #fff;
   color: var(--hr-text);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 13px;
 }
-.hr-miniLink:hover{ background: #f5f5f5; }
+.hr-miniLink:hover{ background: #faf7f2; }
 
 .hr-miniLink--primary{
-  border-color: #ff4d2e;
-  color: #ff4d2e !important;
+  border-color: transparent;
+  background: var(--hr-brand-grad);
+  color: #fff !important;
+  box-shadow: 0 6px 14px rgba(255, 106, 43, .22);
 }
 .hr-miniLink--primary:hover{
-  background: rgba(255, 77, 46, .08);
+  filter: brightness(.98);
 }
 
 /* ==================================================
@@ -210,28 +298,17 @@ input, select, textarea{
 ================================================== */
 .hr-navItem--dropdown{ position: relative; }
 
-.hr-navLink{
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hr-navItem--dropdown[data-active="true"] > .hr-navLink{
-  background: rgba(200, 30, 30, .14);
-  font-weight: 700;
-}
-
 .hr-dropdown{
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%) translateY(-6px);
-  min-width: 170px;
-  padding: 10px;
-  border-radius: var(--radius-md);
+  min-width: 172px;
+  padding: 8px;
+  border-radius: 16px;
   background: rgba(255, 255, 255, .98);
-  border: 1px solid var(--hr-line);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+  border: 1px solid rgba(31, 27, 22, .10);
+  box-shadow: 0 16px 36px rgba(31, 27, 22, .14);
   z-index: var(--z-dropdown);
   opacity: 0;
   visibility: hidden;
@@ -239,24 +316,43 @@ input, select, textarea{
   transition: opacity .15s ease, transform .15s ease, visibility .15s ease;
 }
 
+.hr-dropdown--right{
+  left: auto;
+  right: 0;
+  transform: translateY(-6px);
+}
+
 .hr-dropdown__link{
   display: block;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   color: var(--hr-text);
+  font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .hr-dropdown__link[data-active="true"]{
-  background: rgba(200, 30, 30, .12);
-  font-weight: 700;
+  background: var(--hr-brand-soft);
+  color: var(--hr-accent-red) !important;
+  font-weight: 800;
+}
+
+.hr-dropdown__link--admin{
+  color: #b45309 !important;
+  font-weight: 800;
 }
 
 .hr-dropdown__link:hover,
 .hr-dropdown__link:focus{
-  background: rgba(0, 0, 0, .06);
+  background: rgba(31, 27, 22, .05);
   outline: none;
+}
+
+.hr-dropdown__sep{
+  height: 1px;
+  margin: 6px 4px;
+  background: rgba(31, 27, 22, .08);
 }
 
 .hr-navItem--dropdown:hover .hr-dropdown,
@@ -265,6 +361,11 @@ input, select, textarea{
   visibility: visible;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
+}
+
+.hr-navItem--dropdown:hover .hr-dropdown--right,
+.hr-navItem--dropdown:focus-within .hr-dropdown--right{
+  transform: translateY(0);
 }
 
 .hr-navItem--dropdown::after{
@@ -369,7 +470,7 @@ input, select, textarea{
 }
 
 /* ==================================================
-   6) Shared Components (공용 확장 컴포넌트)
+   6) Shared Components
 ================================================== */
 .hr-btn{
   display: inline-flex;
@@ -470,7 +571,7 @@ input, select, textarea{
   transform: translateX(-50%) translateY(0);
 }
 
-/* 공용 File Uploader (게시판/관리자 공용) */
+/* 공용 File Uploader */
 .file-uploader{
   margin-top: 6px;
   border: 1px solid var(--hr-line);
@@ -601,33 +702,27 @@ input, select, textarea{
 }
 
 /* ==================================================
-   7) Header Right Actions & Global Menu Search Sheet
+   7) Header Search Button & Global Menu Search Sheet
 ================================================== */
-.hr-header__actions{
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-}
-
 .hr-header__searchBtn{
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 40px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 13px;
   border-radius: var(--radius-pill);
-  border: 1px solid #e6e6e6;
-  background: #fff;
+  border: 1px solid #e4ddd3;
+  background: #faf7f2;
   color: var(--hr-text);
   font-weight: 800;
   font-size: 13px;
+  white-space: nowrap;
   transition: background .15s ease, border-color .15s ease;
 }
 .hr-header__searchBtn:hover{
-  background: rgba(255, 106, 43, .08);
-  border-color: rgba(255, 106, 43, .35);
+  background: var(--hr-brand-soft);
+  border-color: rgba(255, 106, 43, .38);
 }
 
 .hr-searchSheet{
@@ -923,9 +1018,17 @@ input, select, textarea{
 .pd0{ padding: 0 !important; }
 
 /* ==================================================
-   10) Responsive (Mobile / Tablet <= 991px)
+   10) Responsive (Mobile / Tablet <= 1080px)
 ================================================== */
-@media (max-width: 991px){
+@media (max-width: 1200px){
+  .hr-header__nav > a,
+  .hr-header__nav .hr-navLink{
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1080px){
 
   .hr-content{
     width: min(var(--wrap), 94%);
@@ -936,17 +1039,15 @@ input, select, textarea{
     display: none;
   }
 
-  body.hr-body--main .hr-header__inner{ gap: 10px; }
-
-  .hr-header__actions{
-    margin-left: auto;
-  }
+  .hr-header__inner{ gap: 10px; }
+  .hr-header__logoImg{ height: 38px; }
 
   .hr-header__searchBtn{
     width: 44px;
     height: 44px;
     padding: 0;
     border-radius: var(--radius-md);
+    background: #fff;
     box-shadow: var(--shadow-sm);
   }
 
@@ -961,12 +1062,13 @@ input, select, textarea{
     margin-left: 0;
     width: 44px;
     height: 44px;
-    border: 1px solid #e6e6e6;
+    border: 1px solid #e4ddd3;
     background: #fff;
     border-radius: var(--radius-md);
+    font-size: 18px;
     box-shadow: var(--shadow-sm);
   }
-  .hr-mobileMenuToggle:hover{ background: #f6f6f6; }
+  .hr-mobileMenuToggle:hover{ background: #faf7f2; }
 
   .hr-mobileMenuOverlay{
     display: block;
@@ -986,16 +1088,15 @@ input, select, textarea{
     pointer-events: auto;
   }
 
-  /* 닫힘 시 visibility: hidden으로 전체캡쳐/넘침 노출 차단 */
   .hr-mobileMenuPanel{
     display: block;
     position: fixed;
     inset: 0;
     height: 100svh;
     height: 100dvh;
-    background: #fff;
+    background: #fffaf2;
     z-index: var(--z-drawer);
-    padding: 0 16px calc(18px + env(safe-area-inset-bottom));
+    padding: 0 16px calc(20px + env(safe-area-inset-bottom));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
@@ -1021,14 +1122,14 @@ input, select, textarea{
     top: 0;
     left: 0;
     right: 0;
-    height: 72px;
+    height: 68px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 16px;
     margin: 0 -16px;
-    border-bottom: 1px solid #eee;
-    background: rgba(255, 255, 255, .96);
+    border-bottom: 1px solid rgba(31, 27, 22, .08);
+    background: rgba(255, 250, 242, .96);
     backdrop-filter: blur(8px);
     z-index: 2;
   }
@@ -1039,24 +1140,24 @@ input, select, textarea{
   }
 
   .hr-mobileMenuClose{
-    width: 46px;
-    height: 46px;
-    border: 1px solid #e6e6e6;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #e4ddd3;
     background: #fff;
-    border-radius: 16px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 19px;
     line-height: 1;
     color: var(--hr-text);
   }
-  .hr-mobileMenuClose:hover{ background: #f4f4f4; }
+  .hr-mobileMenuClose:hover{ background: #faf7f2; }
 
   .hr-mobileMenuSection{
     margin-top: 14px;
     padding: 12px;
-    border: 1px solid #eee;
+    border: 1px solid rgba(31, 27, 22, .08);
     border-radius: var(--radius-lg);
     background: #fff;
   }
@@ -1070,57 +1171,70 @@ input, select, textarea{
     padding: 4px 4px 10px;
     font-size: 12px;
     font-weight: 900;
-    color: #666;
-    border-bottom: 1px dashed #e9e9e9;
+    color: #7c6d5d;
+    border-bottom: 1px dashed #ece4d8;
   }
   .hr-mobileMenuLabel::before{
     content: "";
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ff4d2e;
+    background: var(--hr-brand);
   }
 
   .hr-mobileMenuSection a{
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 14px 12px;
-    border-radius: 16px;
+    padding: 12px;
+    border-radius: 14px;
     color: var(--hr-text);
     font-weight: 800;
-    font-size: 15px;
-    line-height: 1.2;
-    min-height: 52px;
+    font-size: 14.5px;
+    line-height: 1.25;
+    min-height: 50px;
     background: #fff;
-    border: 1px solid #f0f0f0;
+    border: 1px solid #f0eae1;
   }
-  .hr-mobileMenuSection a:hover{ background: #f6f6f6; }
+  .hr-mobileMenuSection a + a{
+    margin-top: 6px;
+  }
+  .hr-mobileMenuSection a:hover{ background: #fffaf2; }
 
   .hr-mobileMenuPanel a.is-active{
-    font-weight: 800;
+    font-weight: 900;
     color: var(--hr-accent-red);
-    background: rgba(200, 30, 30, .10);
-    border-radius: var(--radius-sm);
+    background: var(--hr-brand-soft);
+    border-color: rgba(255, 106, 43, .28);
   }
 
   .hr-mobileMenuSection a[data-ico]::before{
     content: attr(data-ico);
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-md);
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, .06);
+    background: #faf5ed;
     flex: 0 0 auto;
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .hr-mobileMenuSection--tiles .hr-mobileMenuGrid{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
+  }
+  .hr-mobileMenuSection--tiles .hr-mobileMenuGrid a + a{
+    margin-top: 0;
+  }
+
+  /* 아케이드 풀폭 배너 타일 (홀수 빈칸 제거) */
+  .hr-mobileMenuGrid .hr-mGameLink--full{
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #fff7ed, #fef3c7);
+    border-color: #fed7aa;
   }
 
   .hr-searchSheet__panel{
@@ -1156,7 +1270,6 @@ input, select, textarea{
   display: none;
 }
 
-/* 배달·이용안내 바텀시트 */
 .hr-sheet{
   position: fixed;
   inset: 0;
@@ -1338,7 +1451,7 @@ input, select, textarea{
 }
 
 /* ==================================================
-   12) KakaoTalk 1:1 Floating Action Button
+   12) KakaoTalk 1:1 Floating Action Button & Beta Badge
 ================================================== */
 .hr-kakaoFab{
   position: fixed;
@@ -1395,4 +1508,25 @@ input, select, textarea{
   .hr-kakaoFab__txt{
     display: none;
   }
+}
+
+.hr-gnbGameLink,
+.hr-mGameLink{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hr-betaBadge{
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--hr-brand);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .04em;
+  vertical-align: middle;
 }

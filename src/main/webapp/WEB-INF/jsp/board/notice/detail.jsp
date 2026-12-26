@@ -32,7 +32,7 @@
           <div class="post-meta">
             <span class="post-meta__item">
               <i class="dot"></i>
-              <fmt:formatDate value="${vo.createdAt}" pattern="yyyy-MM-dd HH:mm"/>
+              <fmt:formatDate value="${vo.createdAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul"/>
             </span>
             <span class="post-meta__item">
               <i class="dot"></i>

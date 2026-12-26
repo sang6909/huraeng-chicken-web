@@ -88,7 +88,7 @@
                   </td>
 
                   <td class="date">
-                    <fmt:formatDate value="${row.createdAt}" pattern="yyyy-MM-dd"/>
+                    <fmt:formatDate value="${row.createdAt}" pattern="yyyy-MM-dd" timeZone="Asia/Seoul"/>
                   </td>
 
                   <td class="hit">
@@ -103,9 +103,10 @@
       </div>
 
       <!-- 페이징 -->
-      <c:set var="pageIndex" value="${searchVO.pageIndex}" />
-      <c:set var="pageSize" value="${searchVO.pageSize}" />
-      <c:set var="totalPages" value="${(total + pageSize - 1) / pageSize}" />
+		<c:set var="pageIndex" value="${searchVO.pageIndex}" />
+		<c:set var="pageSize" value="${searchVO.pageSize}" />
+		<fmt:parseNumber var="totalPages" value="${(total + pageSize - 1) div pageSize}" integerOnly="true" />
+		<c:if test="${totalPages < 1}"><c:set var="totalPages" value="1"/></c:if>
 
       <div class="board-pager"
            data-total="<c:out value='${total}'/>"
@@ -119,12 +120,13 @@
         </a>
 
         <!-- 숫자 페이징(10개 블록) -->
-        <c:set var="blockSize" value="10"/>
-        <c:set var="blockStart" value="${((pageIndex-1)/blockSize)*blockSize + 1}"/>
-        <c:set var="blockEnd" value="${blockStart + blockSize - 1}"/>
-        <c:if test="${blockEnd > totalPages}">
-          <c:set var="blockEnd" value="${totalPages}"/>
-        </c:if>
+		<c:set var="blockSize" value="10"/>
+		<fmt:parseNumber var="blockIdx" value="${(pageIndex - 1) div blockSize}" integerOnly="true" />
+		<c:set var="blockStart" value="${blockIdx * blockSize + 1}"/>
+		<c:set var="blockEnd" value="${blockStart + blockSize - 1}"/>
+		<c:if test="${blockEnd > totalPages}">
+		  <c:set var="blockEnd" value="${totalPages}"/>
+		</c:if>
 
         <div class="pg-num">
           <c:forEach var="p" begin="${blockStart}" end="${blockEnd}">

@@ -1,3 +1,4 @@
+
 package egovframework.hoprestaurant.user.service.impl;
 
 import java.util.HashMap;
@@ -16,6 +17,7 @@ import egovframework.hoprestaurant.user.service.MailService;
 import egovframework.hoprestaurant.user.service.UserService;
 import egovframework.hoprestaurant.user.util.VerifyUtil;
 import egovframework.hoprestaurant.vo.BoardPostVO;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service("mailService")
 public class MailServiceImpl implements MailService {
@@ -32,6 +34,16 @@ public class MailServiceImpl implements MailService {
   @Resource(name="mailSendLogMapper")
   private MailSendLogMapper mailSendLogMapper;
   
+  @Value("${Globals.BaseUrl:https://hurank.kr}")
+  private String baseUrl;
+  
+  @Value("${mail.admin:huraengk.shop@gmail.com}")
+  private String adminEmail;
+  
+  private String cleanBaseUrl() {
+	    if (baseUrl == null || baseUrl.trim().isEmpty()) return "https://hurank.kr";
+	    return baseUrl.trim().replaceAll("/+$", "");
+	}
 
   @Override
   public void sendVerifyEmail(String toEmail, String verifyLink) throws Exception {
@@ -75,7 +87,7 @@ public class MailServiceImpl implements MailService {
             "</div>" +
 
             "<div style='padding:14px 20px;border-top:1px solid #eee;font-size:12px;color:#888;background:#fafafa'>" +
-              "© 2025 Huraengk. All rights reserved." +
+              "© 2027 Huraengk. All rights reserved." +
             "</div>" +
 
           "</div>" +
@@ -144,7 +156,7 @@ public class MailServiceImpl implements MailService {
 
             // 푸터
             "<div style='padding:14px 20px;border-top:1px solid #eee;font-size:12px;color:#888;background:#fafafa'>" +
-              "© 2025 Huraengk. All rights reserved." +
+              "© 2027 Huraengk. All rights reserved." +
             "</div>" +
 
           "</div>" +
@@ -218,7 +230,7 @@ public class MailServiceImpl implements MailService {
 
             // 푸터
             "<div style='padding:14px 20px;border-top:1px solid #eee;font-size:12px;color:#888;background:#fafafa'>" +
-              "© 2025 Huraengk. All rights reserved." +
+              "© 2027 Huraengk. All rights reserved." +
             "</div>" +
 
           "</div>" +
@@ -227,7 +239,7 @@ public class MailServiceImpl implements MailService {
 
     // 로그인 링크 치환(프로젝트에 맞게 baseUrl 있으면 그걸 넣는게 베스트)
     // baseUrl이 없으면 아래처럼 그냥 로그인 경로만 상대경로로 넣지 말고, 서비스에서 절대URL 만들어서 넘기는 걸 추천.
-    html = html.replace("#LOGIN_LINK#", "https://huraengk.shop/user/loginView.do");
+    html = html.replace("#LOGIN_LINK#", cleanBaseUrl() + "/user/loginView.do");
 
     helper.setText(html, true);
     mailSender.send(msg);
@@ -239,10 +251,10 @@ public class MailServiceImpl implements MailService {
     MimeMessageHelper helper = new MimeMessageHelper(msg, "UTF-8");
 
     helper.setFrom(from);
-    helper.setTo("huraengk.shop@gmail.com");
+    helper.setTo(adminEmail);
     helper.setSubject("[HOP] 새 문의 접수 (#" + vo.getPostId() + ")");
 
-    String detailLink = "https://huraengk.shop/board/qna/detail.do?postId=" + vo.getPostId();
+    String detailLink = cleanBaseUrl()+ "/board/qna/detail.do?postId=" + vo.getPostId();
 
     String title = (vo.getSecretYn() != null && "Y".equals(vo.getSecretYn()))
         ? "비공개 문의"
@@ -277,7 +289,7 @@ public class MailServiceImpl implements MailService {
             "</div>" +
 
             "<div style='padding:14px 20px;border-top:1px solid #eee;font-size:12px;color:#888;background:#fafafa'>" +
-              "© 2026 Huraengk. All rights reserved." +
+              "© 2027 Huraengk. All rights reserved." +
             "</div>" +
 
           "</div>" +
@@ -303,7 +315,7 @@ public class MailServiceImpl implements MailService {
     helper.setTo(toEmail);
     helper.setSubject("[HOP] 문의 답변이 등록되었습니다 (#" + post.getPostId() + ")");
 
-    String detailLink = "https://huraengk.shop/board/qna/detail.do?postId=" + post.getPostId();
+    String detailLink = cleanBaseUrl() + "/board/qna/detail.do?postId=" + post.getPostId();
 
     String safeTitle = post.getTitle() == null ? "(제목없음)" : escapeHtml(post.getTitle());
     String safeAns   = answerContent == null ? "" : escapeHtml(answerContent).replace("\n","<br/>");
@@ -340,7 +352,7 @@ public class MailServiceImpl implements MailService {
             "</div>" +
 
             "<div style='padding:14px 20px;border-top:1px solid #eee;font-size:12px;color:#888;background:#fafafa'>" +
-              "© 2026 Huraengk. All rights reserved." +
+              "© 2027 Huraengk. All rights reserved." +
             "</div>" +
 
           "</div>" +
@@ -359,7 +371,6 @@ public class MailServiceImpl implements MailService {
       sendQnaCreatedToAdmin(vo);
 
       // 2. 관리자 emailHash (VerifyUtil 사용)
-      String adminEmail = "huraengk.shop@gmail.com";
       String emailHash = VerifyUtil.sha256Hex(
           VerifyUtil.normalizeEmail(adminEmail)
       );

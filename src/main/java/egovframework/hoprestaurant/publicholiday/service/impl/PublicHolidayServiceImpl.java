@@ -22,6 +22,7 @@ import java.util.HashSet;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.TimeZone;
 
 import javax.annotation.Resource;
 
@@ -103,7 +104,7 @@ public class PublicHolidayServiceImpl implements PublicHolidayService {
 			if (h == null || h.getHoliDate() == null)
 				continue;
 
-			Calendar cal = Calendar.getInstance();
+			Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"));
 			cal.setTime(h.getHoliDate());
 			int mm = cal.get(Calendar.MONTH) + 1;
 			int dd = cal.get(Calendar.DAY_OF_MONTH);
@@ -206,6 +207,12 @@ public class PublicHolidayServiceImpl implements PublicHolidayService {
 
 			DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 			dbf.setNamespaceAware(false);
+			dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+			dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			dbf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+			dbf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+			dbf.setXIncludeAware(false);
+			dbf.setExpandEntityReferences(false);
 			DocumentBuilder db = dbf.newDocumentBuilder();
 			Document doc = db.parse(is);
 

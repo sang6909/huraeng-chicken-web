@@ -28,7 +28,7 @@ public class AdminHolidayController {
 
 		UserVO loginUser = (UserVO) session.getAttribute(SessionConst.LOGIN_USER);
 		if (loginUser == null) {
-			return "redirect:/user/login.do"; // 너 로그인 경로
+			return "redirect:/user/loginView.do"; // 로그인 경로
 		}
 
 		if (ym == null || ym.length() != 7) {

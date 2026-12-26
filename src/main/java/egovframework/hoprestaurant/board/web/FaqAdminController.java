@@ -6,6 +6,7 @@ import javax.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import egovframework.hoprestaurant.board.service.BoardService;
@@ -68,7 +69,7 @@ public class FaqAdminController {
 	// =========================
 	// (관리자) 등록 처리
 	// =========================
-	@RequestMapping("/insert.do")
+	@RequestMapping(value = "/insert.do", method = RequestMethod.POST)
 	public String insert(@RequestParam("title") String title, @RequestParam("content") String content,
 			HttpSession session) throws Exception {
 
@@ -125,7 +126,7 @@ public class FaqAdminController {
 	// =========================
 	// (관리자) 수정 처리
 	// =========================
-	@RequestMapping("/update.do")
+	@RequestMapping(value = "/update.do", method = RequestMethod.POST)
 	public String update(@RequestParam("postId") long postId, @RequestParam("title") String title,
 			@RequestParam("content") String content, HttpSession session) throws Exception {
 
@@ -145,7 +146,7 @@ public class FaqAdminController {
 	// =========================
 	// (관리자) 삭제 처리(소프트 삭제)
 	// =========================
-	@RequestMapping("/delete.do")
+	@RequestMapping(value = "/delete.do", method = RequestMethod.POST)
 	public String delete(@RequestParam("postId") long postId, HttpSession session) throws Exception {
 
 		if (!isAdmin(session)) {

@@ -1,0 +1,605 @@
+@charset "UTF-8";
+
+/* =========================================================
+   AUTH.CSS (로그인 / 회원가입 / 가입완료 / 인증결과 / ID·PW 찾기)
+   Brand Tone: Warm Cream + Orange-Gold (#ff6a2b -> #ffb703)
+========================================================= */
+
+body.page-login,
+body.page-join {
+  background:
+    radial-gradient(900px 420px at 15% 6%, rgba(255, 106, 43, 0.12), transparent 58%),
+    radial-gradient(800px 420px at 88% 12%, rgba(255, 183, 3, 0.15), transparent 56%),
+    #fffaf2;
+}
+
+.hr-authWrap {
+  min-height: calc(100vh - var(--header-h, 80px) - var(--footer-mini-h, 56px) - 28px);
+  min-height: calc(100dvh - var(--header-h, 80px) - var(--footer-mini-h, 56px) - 28px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0 36px;
+}
+
+.hr-authCard {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid rgba(31, 27, 22, 0.08);
+  border-radius: 24px;
+  padding: 32px 26px 26px;
+  box-shadow: 0 18px 44px rgba(31, 27, 22, 0.09);
+  box-sizing: border-box;
+}
+
+.hr-authCard--wide {
+  max-width: 480px;
+}
+
+.hr-authCard.reset {
+  border-top: 4px solid var(--hr-brand, #ff6a2b);
+}
+
+/* 헤더 */
+.hr-authHead {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.hr-authKicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 106, 43, 0.12);
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  margin-bottom: 9px;
+}
+
+.hr-authTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: #1f1b16;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.hr-authSub {
+  margin: 7px 0 0;
+  font-size: 14px;
+  color: #6b6258;
+  line-height: 1.55;
+}
+
+/* 결과 아이콘 (완료 / 인증 / 오류) */
+.hr-resultIcon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.hr-resultIcon--ok {
+  background: #ecfdf3;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.hr-resultIcon--err {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.hr-resultIcon--warn {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+/* 알림 박스 */
+.hr-authAlert {
+  margin-bottom: 16px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.hr-authAlert--err {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.hr-authAlert--ok {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.hr-authAlert--warn {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+}
+
+/* 이메일 인증 혜택 안내 박스 */
+.hr-benefitBox {
+  margin: 16px 0 18px;
+  padding: 14px 15px;
+  border-radius: 16px;
+  background: #fffaf3;
+  border: 1px solid #f4dfbe;
+  text-align: left;
+}
+
+.hr-benefitBox__title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #9a3412;
+  margin-bottom: 7px;
+}
+
+.hr-benefitBox__list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #554c43;
+}
+
+/* 소셜 간편 로그인 영역 (3단계 연동용) */
+.hr-socialGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.hr-socialBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease;
+  box-sizing: border-box;
+}
+
+.hr-socialBtn:active { transform: scale(0.985); }
+
+.hr-socialBtn--kakao {
+  background: #FEE500;
+  color: #191919 !important;
+}
+.hr-socialBtn--kakao:hover { filter: brightness(0.97); }
+
+.hr-socialBtn--naver {
+  background: #03C75A;
+  color: #ffffff !important;
+}
+.hr-socialBtn--naver:hover { filter: brightness(0.96); }
+
+.hr-socialBtn__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-weight: 900;
+  font-size: 15px;
+}
+
+/* 구분선 */
+.hr-authDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: #9a9086;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hr-authDivider::before,
+.hr-authDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(31, 27, 22, 0.10);
+}
+
+/* 입력 폼 */
+.hr-field {
+  margin-bottom: 15px;
+}
+
+.hr-field__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #362f28;
+  margin-bottom: 7px;
+}
+
+.hr-field__opt {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #8c8277;
+  text-align: right;
+}
+
+.hr-inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hr-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 15px;
+  border-radius: 14px;
+  border: 1.5px solid #e4ddd3;
+  background: #fcfbf9;
+  color: #1f1b16;
+  font-size: 15px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+
+.hr-input:focus {
+  outline: none;
+  border-color: var(--hr-brand, #ff6a2b);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.14);
+}
+
+.hr-input--withToggle {
+  padding-right: 58px;
+}
+
+.hr-pwToggle {
+  position: absolute;
+  right: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #6b6258;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hr-pwToggle:hover {
+  background: rgba(31, 27, 22, 0.06);
+  color: #1f1b16;
+}
+
+.hr-field__msg {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #776d63;
+  line-height: 1.4;
+}
+
+.hr-field__msg:empty {
+  display: none;
+}
+
+.hr-field__msg.ok { color: #15803d; }
+.hr-field__msg.bad { color: #dc2626; }
+.hr-field__msg.is-info { color: #776d63; }
+
+/* 재발송 박스 (가입 중 미인증 이메일 입력 시) */
+.hr-resendBox {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #faf6f0;
+  border: 1px solid #eadfd0;
+}
+
+.hr-resendBox__hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #776d63;
+  text-align: center;
+}
+
+/* 약관 동의 영역 (스크롤 강제 없음 · 원클릭 전체 동의) */
+.hr-agreeSection {
+  margin: 20px 0 18px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(31, 27, 22, 0.12);
+}
+
+.hr-agreeAll {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 14px;
+  border-radius: 16px;
+  background: #fff7ed;
+  border: 1.5px solid #fed7aa;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 10px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hr-agreeAll:has(input:checked) {
+  background: #ffedd5;
+  border-color: var(--hr-brand, #ff6a2b);
+}
+
+.hr-agreeAll__txt strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #1f1b16;
+}
+
+.hr-agreeAll__txt span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #7c5c43;
+}
+
+.hr-chk {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #ea580c;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hr-agreeList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hr-agreeItem {
+  border: 1px solid #ebe4da;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.hr-agreeItem__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 13px;
+}
+
+.hr-agreeItem__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2c251e;
+  cursor: pointer;
+}
+
+.hr-reqTag {
+  font-style: normal;
+  color: #ea580c;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.hr-agreeViewBtn {
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid #e4ddd3;
+  background: #faf7f2;
+  color: #5c5349;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hr-agreeViewBtn:hover {
+  background: #f2ece3;
+}
+
+.hr-agreeBody {
+  padding: 12px 14px 14px;
+  border-top: 1px solid #f0eae1;
+  background: #faf8f5;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #554c43;
+}
+
+.hr-agreeBody h4 { margin: 0 0 8px; font-size: 13px; color: #1f1b16; }
+.hr-agreeBody h5 { margin: 10px 0 4px; font-size: 12.5px; color: #2c251e; }
+.hr-agreeBody p,
+.hr-agreeBody ul,
+.hr-agreeBody ol { margin: 0 0 6px; padding-left: 18px; }
+.hr-agreeBody p { padding-left: 0; }
+
+/* 버튼 */
+.hr-submitBtn {
+  width: 100%;
+  height: 52px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--hr-brand-grad, linear-gradient(135deg, #ff6a2b, #ffb703));
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 22px rgba(234, 88, 12, 0.28);
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.hr-submitBtn:hover:not(:disabled) { filter: brightness(0.98); }
+.hr-submitBtn:active:not(:disabled) { transform: scale(0.985); }
+.hr-submitBtn:disabled {
+  background: #d6cfc6;
+  color: #7d756c;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.hr-subBtn {
+  width: 100%;
+  height: 46px;
+  border-radius: 13px;
+  border: 1.5px solid #e4ddd3;
+  background: #ffffff;
+  color: #362f28;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hr-subBtn:hover:not(:disabled) {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.hr-subBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hr-btnRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.hr-btnLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 50px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 900;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+}
+
+.hr-btnLink:active { transform: scale(0.985); }
+
+.hr-btnLink--primary {
+  background: var(--hr-brand-grad, linear-gradient(135deg, #ff6a2b, #ffb703));
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(234, 88, 12, 0.26);
+}
+
+.hr-btnLink--ghost {
+  background: #ffffff;
+  border: 1.5px solid #e4ddd3;
+  color: #362f28 !important;
+}
+
+.hr-btnLink--ghost:hover {
+  background: #faf6f0;
+}
+
+/* 하단 링크 */
+.hr-authLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hr-authLinks a {
+  color: #5c5349;
+  text-decoration: none;
+}
+
+.hr-authLinks a:hover {
+  color: #ea580c;
+  text-decoration: underline;
+}
+
+.hr-authLinks .divider {
+  color: #d6cfc6;
+  user-select: none;
+}
+
+.hr-emailHighlight {
+  color: #ea580c;
+  font-weight: 900;
+  word-break: break-all;
+}
+
+.hr-authHint {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: #7d7368;
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* 모바일 최적화 */
+@media (max-width: 640px) {
+  .hr-authWrap {
+    padding: 18px 0 36px;
+    align-items: flex-start;
+  }
+  .hr-authCard {
+    padding: 26px 18px 22px;
+    border-radius: 20px;
+  }
+  .hr-authTitle { font-size: 21px; }
+  .hr-input { font-size: 16px; } /* iOS 자동 확대 방지 */
+  .hr-agreeItem__label { font-size: 13px; }
+}

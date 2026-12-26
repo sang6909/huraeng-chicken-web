@@ -200,6 +200,9 @@ public class SitePopupServiceImpl implements SitePopupService {
 		if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("vbscript:")) {
 			throw new IllegalArgumentException("허용되지 않는 링크 형식입니다.");
 		}
+		if (url.startsWith("//") || url.indexOf('\\') != -1) {
+		    throw new IllegalArgumentException("허용되지 않는 링크 형식입니다.");
+		}
 		// 내부 경로(/menu/list.do 등)는 그대로 허용
 		if (url.startsWith("/")) {
 			return url;

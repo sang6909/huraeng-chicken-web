@@ -17,7 +17,10 @@
 		    <a class="btn" href="<c:url value='/board/qna/write.do?mode=member'/>">문의하기</a>
 		  </c:when>
 		  <c:otherwise>
-		    <a class="btn btn--ghost" href="<c:url value='/user/loginView.do?redirect=/board/qna/write.do?mode=member'/>">회원으로 문의하기</a>
+			<c:url var="memberLoginUrl" value="/user/loginView.do">
+			  <c:param name="returnUrl" value="/board/qna/write.do?mode=member" />
+			</c:url>
+			<a class="btn btn--ghost" href="${memberLoginUrl}">회원으로 문의하기</a>
 		    <a class="btn" href="<c:url value='/board/qna/write.do?mode=guest'/>">비회원으로 문의하기</a>
 		  </c:otherwise>
 		</c:choose>

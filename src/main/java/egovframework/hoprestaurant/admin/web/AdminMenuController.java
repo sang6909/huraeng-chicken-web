@@ -57,7 +57,6 @@ public class AdminMenuController {
 
 		model.addAttribute("paginationInfo", paginationInfo);
 		model.addAttribute("list", adminMenuService.selectMenuList(search));
-		List<MenuVO> list = adminMenuService.selectMenuList(search);
 		model.addAttribute("categoryList", adminCategoryService.selectCategoryList());
 
 		LayoutUtil.apply(model, LayoutPage.ADMIN_MENU_LIST);

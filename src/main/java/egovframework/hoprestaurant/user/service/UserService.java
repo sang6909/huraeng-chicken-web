@@ -5,7 +5,8 @@ import javax.servlet.http.HttpServletRequest;
 import egovframework.hoprestaurant.vo.UserVO;
 
 public interface UserService {
-	void join(UserVO vo, HttpServletRequest req) throws Exception;
+	/** 가입 처리 + 인증 메일 발송 시도 (반환값: 인증 메일 발송 성공 여부) */
+	boolean join(UserVO vo, HttpServletRequest req) throws Exception;
 
 	boolean verifyEmail(String tokenRaw) throws Exception;
 

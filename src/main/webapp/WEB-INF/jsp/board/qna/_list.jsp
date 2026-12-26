@@ -56,7 +56,7 @@
         </td>
 
         <td>
-          <fmt:formatDate value="${row.createdAt}" pattern="yyyy-MM-dd"/>
+          <fmt:formatDate value="${row.createdAt}" pattern="yyyy-MM-dd" timeZone="Asia/Seoul"/>
         </td>
 
         <td class="hit">

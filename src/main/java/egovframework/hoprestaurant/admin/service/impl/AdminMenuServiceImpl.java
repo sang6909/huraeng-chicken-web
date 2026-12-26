@@ -1,8 +1,6 @@
 package egovframework.hoprestaurant.admin.service.impl;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.Resource;
 import javax.transaction.Transactional;
@@ -18,7 +16,7 @@ import egovframework.hoprestaurant.vo.MenuCategoryVO;
 import egovframework.hoprestaurant.vo.MenuSearchVO;
 import egovframework.hoprestaurant.vo.MenuVO;
 
-@Service("adminMenuService") //
+@Service("adminMenuService")
 public class AdminMenuServiceImpl implements AdminMenuService {
 
   @Resource(name="adminMenuMapper")
@@ -26,12 +24,52 @@ public class AdminMenuServiceImpl implements AdminMenuService {
 
   @Override
   public List<MenuVO> selectMenuList(MenuSearchVO search) throws Exception {
-    return adminMenuMapper.selectMenuList(search);
+    return adminMenuMapper.selectMenuList(copyWithEscapedKeyword(search));
   }
 
   @Override
   public int selectMenuListCnt(MenuSearchVO search) throws Exception {
-    return adminMenuMapper.selectMenuListCnt(search);
+    return adminMenuMapper.selectMenuListCnt(copyWithEscapedKeyword(search));
+  }
+
+  /**
+   * 원본 MenuSearchVO(화면 검색창 바인딩용)는 건드리지 않고 복사본의 keyword만 LIKE 이스케이프 처리
+   */
+  private MenuSearchVO copyWithEscapedKeyword(MenuSearchVO src) {
+    if (src == null) return null;
+
+    MenuSearchVO copy = new MenuSearchVO();
+    copy.setCategoryId(src.getCategoryId());
+    copy.setKeyword(escapeLikeKeyword(src.getKeyword()));
+    copy.setUseYn(src.getUseYn());
+    copy.setSoldoutYn(src.getSoldoutYn());
+    copy.setVisibleYn(src.getVisibleYn());
+    copy.setDelYn(src.getDelYn());
+    copy.setSignatureYn(src.getSignatureYn());
+    copy.setPageIndex(src.getPageIndex());
+    copy.setPageUnit(src.getPageUnit());
+    copy.setPageSize(src.getPageSize());
+    copy.setFirstIndex(src.getFirstIndex());
+    copy.setLastIndex(src.getLastIndex());
+    copy.setRecordCountPerPage(src.getRecordCountPerPage());
+    return copy;
+  }
+
+  /**
+   * Oracle LIKE 와일드카드(\, %, _) 이스케이프 처리
+   */
+  private String escapeLikeKeyword(String keyword) {
+    if (keyword == null) {
+      return null;
+    }
+    String trimmed = keyword.trim();
+    if (trimmed.isEmpty()) {
+      return null;
+    }
+    return trimmed
+        .replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_");
   }
 
   @Override
@@ -68,12 +106,12 @@ public class AdminMenuServiceImpl implements AdminMenuService {
   public List<MenuCategoryVO> selectCategoryListForSelect() throws Exception {
     return adminMenuMapper.selectCategoryListForSelect();
   }
-  
+
   @Override
   public AdminStatVO selectAdminStat() throws Exception {
     return adminMenuMapper.selectAdminStat();
   }
-  
+
   @Override
   public int countSignatureMenu() throws Exception {
     return adminMenuMapper.countSignatureMenu();
@@ -82,8 +120,8 @@ public class AdminMenuServiceImpl implements AdminMenuService {
   @Override
   public void updateSignatureYn(Long menuId, String signatureYn, String updAdminId) throws Exception {
     adminMenuMapper.updateSignatureYn(menuId, signatureYn, updAdminId);
-  }  
-  
+  }
+
   // 예: /var/www/huraengk/uploads/menu
   @Value("${Globals.MenuUploadPath}")
   private String menuUploadPath;

@@ -12,6 +12,8 @@
 		<result column="CATEGORY_NAME" property="categoryName" />
 		<result column="MENU_NAME" property="menuName" />
 		<result column="MENU_PRICE" property="menuPrice" />
+		<result column="MARKET_PRICE_YN" property="marketPriceYn" />
+		<result column="PRICE_TEXT" property="priceText" />
 		<result column="MENU_DESC" property="menuDesc" />
 		<result column="IMG_PATH" property="imgPath" />
 		<result column="SORT_NO" property="sortNo" />
@@ -20,8 +22,6 @@
 		<result column="USE_YN" property="useYn" />
 		<result column="DEL_YN" property="delYn" />
 		<result column="SIGNATURE_YN" property="signatureYn" />
-		<result column="MARKET_PRICE_YN" property="marketPriceYn" />
-		<result column="PRICE_TEXT" property="priceText" />
 	</resultMap>
 
 	<!-- 목록(페이징) -->
@@ -71,8 +71,8 @@
 		</if>
 
 		<if test="keyword != null and keyword != ''">
-			AND (m.MENU_NAME LIKE '%'||#{keyword}||'%'
-			OR m.MENU_DESC LIKE '%'||#{keyword}||'%')
+			AND (UPPER(m.MENU_NAME) LIKE '%'||UPPER(#{keyword})||'%' ESCAPE '\'
+			OR UPPER(NVL(m.MENU_DESC, '')) LIKE '%'||UPPER(#{keyword})||'%' ESCAPE '\')
 		</if>
 
 		<if test="useYn != null and useYn != ''">
@@ -110,8 +110,8 @@
 		</if>
 
 		<if test="keyword != null and keyword != ''">
-			AND (m.MENU_NAME LIKE '%'||#{keyword}||'%' OR m.MENU_DESC LIKE
-			'%'||#{keyword}||'%')
+			AND (UPPER(m.MENU_NAME) LIKE '%'||UPPER(#{keyword})||'%' ESCAPE '\'
+			OR UPPER(NVL(m.MENU_DESC, '')) LIKE '%'||UPPER(#{keyword})||'%' ESCAPE '\')
 		</if>
 
 		<if test="useYn != null and useYn != ''">
@@ -227,6 +227,5 @@
 		WHERE DEL_YN = 'N'
 		AND USE_YN = 'Y'
 	</select>
-
 
 </mapper>

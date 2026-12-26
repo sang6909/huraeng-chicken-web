@@ -33,7 +33,7 @@ public class AdminPublicHolidayController {
 
 		UserVO loginUser = (UserVO) session.getAttribute(SessionConst.LOGIN_USER);
 		if (loginUser == null) {
-			return "redirect:/user/login.do";
+			return "redirect:/user/loginView.do";
 		}
 
 		if (year == null) {
@@ -55,7 +55,7 @@ public class AdminPublicHolidayController {
 
 		UserVO loginUser = (UserVO) session.getAttribute(SessionConst.LOGIN_USER);
 		if (loginUser == null)
-			return "redirect:/user/login.do";
+			return "redirect:/user/loginView.do";
 
 		publicHolidayService.savePublicHoliday(holiDate, holiName, isFixedYn, loginUser.getUserId());
 
@@ -112,7 +112,7 @@ public class AdminPublicHolidayController {
 		return res;
 	}
 
-	@RequestMapping("/syncApi.do")
+	@PostMapping("/syncApi.do")
 	@ResponseBody
 	public Map<String, Object> syncApi(@RequestParam("year") int year,
 	                                   HttpSession session) throws Exception {

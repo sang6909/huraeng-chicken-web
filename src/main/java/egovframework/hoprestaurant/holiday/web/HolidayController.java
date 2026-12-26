@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
@@ -44,7 +45,9 @@ public class HolidayController {
 
 		// ym 없으면 현재 월
 		if (ym == null || ym.length() != 7) {
-			ym = new SimpleDateFormat("yyyy-MM").format(new Date());
+			SimpleDateFormat ymSdf = new SimpleDateFormat("yyyy-MM");
+			ymSdf.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
+			ym = ymSdf.format(new Date());
 		}
 
 		// ✅ 1) 매장 휴무(yyyy-mm-dd)
@@ -57,6 +60,7 @@ public class HolidayController {
 		Map<String, String> publicNameMap = new HashMap<String, String>();
 		if (publicList != null) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			sdf.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
 			for (PublicHolidayVO v : publicList) {
 				if (v != null && v.getHoliDate() != null) {
 					publicNameMap.put(sdf.format(v.getHoliDate()), v.getHoliName());
@@ -70,7 +74,7 @@ public class HolidayController {
 		int year = Integer.parseInt(p[0]);
 		int month = Integer.parseInt(p[1]); // 1~12
 
-		Calendar cal = Calendar.getInstance();
+		Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"));
 		cal.set(Calendar.YEAR, year);
 		cal.set(Calendar.MONTH, month - 1);
 		cal.set(Calendar.DAY_OF_MONTH, 1);

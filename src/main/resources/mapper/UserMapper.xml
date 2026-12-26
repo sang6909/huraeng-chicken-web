@@ -16,6 +16,8 @@
 		PASSWORD_HASH passwordHash,
 		ROLE role,
 		USE_YN useYn,
+		OAUTH_PROVIDER oauthProvider,
+		OAUTH_ID oauthId,
 		EMAIL_VERIFIED_YN emailVerifiedYn,
 		EMAIL_VERIFY_TOKEN_HASH emailVerifyTokenHash,
 		EMAIL_VERIFY_EXPIRES_DT emailVerifyExpiresDt,
@@ -27,21 +29,58 @@
 		WHERE USER_ID = #{userId}
 	</select>
 
+	<!-- 소셜 로그인 계정 조회 -->
+	<select id="selectByOAuth" resultType="UserVO">
+		SELECT
+		USER_ID AS userId,
+		USER_NAME AS userName,
+		EMAIL_ENC AS emailEnc,
+		EMAIL_HASH AS emailHash,
+		ROLE AS role,
+		USE_YN AS useYn,
+		OAUTH_PROVIDER AS oauthProvider,
+		OAUTH_ID AS oauthId,
+		EMAIL_VERIFIED_YN AS emailVerifiedYn,
+		LOGIN_FAIL_CNT AS loginFailCnt,
+		LOGIN_LOCK_UNTIL_DT AS loginLockUntilDt,
+		LAST_LOGIN_DT AS lastLoginDt,
+		LAST_LOGIN_IP AS lastLoginIp
+		FROM TB_USER
+		WHERE OAUTH_PROVIDER = #{oauthProvider, jdbcType=VARCHAR}
+		AND OAUTH_ID = #{oauthId, jdbcType=VARCHAR}
+		AND USE_YN = 'Y'
+		FETCH FIRST 1 ROWS ONLY
+	</select>
+
 	<select id="selectByEmailHash" parameterType="string"
 		resultType="UserVO">
 		SELECT
 		USER_ID userId,
 		USER_NAME userName,
 		USE_YN useYn,
+		OAUTH_PROVIDER oauthProvider,
 		EMAIL_ENC emailEnc,
 		EMAIL_HASH emailHash,
 		EMAIL_VERIFIED_YN emailVerifiedYn,
-		EMAIL_VERIFY_EXPIRES_DT emailVerifyExpiresDt
+		EMAIL_VERIFY_EXPIRES_DT emailVerifyExpiresDt,
+		EMAIL_VERIFY_SENT_DT emailVerifySentDt
 		FROM TB_USER
 		WHERE EMAIL_HASH = #{emailHash}
+		AND USE_YN = 'Y'
+		ORDER BY CASE WHEN EMAIL_VERIFIED_YN = 'Y' THEN 0 ELSE 1 END, REG_DT DESC
+		FETCH FIRST 1 ROWS ONLY
 	</select>
 
-	<!-- 회원등록 -->
+	<!-- 활성 계정(인증/미인증 포함) 기준 이메일 중복 카운트 -->
+	<select id="countActiveByEmailHash" parameterType="string"
+		resultType="int">
+		SELECT COUNT(1)
+		FROM TB_USER
+		WHERE EMAIL_HASH = #{emailHash}
+		AND USE_YN = 'Y'
+	</select>
+
+	<!-- 일반 회원등록 -->
 	<insert id="insertUser" parameterType="UserVO">
 		INSERT INTO TB_USER (
 		USER_ID, USER_NAME,
@@ -49,6 +88,7 @@
 		PHONE_ENC, PHONE_HASH,
 		PASSWORD_HASH,
 		ROLE, USE_YN,
+		OAUTH_PROVIDER, OAUTH_ID,
 		EMAIL_VERIFIED_YN,
 		EMAIL_VERIFY_TOKEN_HASH, EMAIL_VERIFY_EXPIRES_DT, EMAIL_VERIFY_SENT_DT,
 		REG_DT, UPD_DT
@@ -58,73 +98,125 @@
 		#{phoneEnc, jdbcType=VARCHAR}, #{phoneHash, jdbcType=VARCHAR},
 		#{passwordHash},
 		'USER', 'Y',
+		'LOCAL', NULL,
 		'N',
-		#{emailVerifyTokenHash}, CURRENT_DATE + (1/24), CURRENT_DATE,
+		#{emailVerifyTokenHash}, CURRENT_DATE + 1, CURRENT_DATE,
 		CURRENT_DATE, CURRENT_DATE
 		)
 	</insert>
 
-	<!-- 탈퇴계정활성화 -->
+	<!-- 소셜 회원등록 -->
+	<insert id="insertSocialUser" parameterType="UserVO">
+		INSERT INTO TB_USER (
+		USER_ID, USER_NAME,
+		EMAIL_ENC, EMAIL_HASH,
+		PHONE_ENC, PHONE_HASH,
+		PASSWORD_HASH,
+		ROLE, USE_YN,
+		OAUTH_PROVIDER, OAUTH_ID,
+		EMAIL_VERIFIED_YN,
+		EMAIL_VERIFIED_DT,
+		REG_DT, UPD_DT
+		) VALUES (
+		#{userId}, #{userName},
+		#{emailEnc}, #{emailHash},
+		NULL, NULL,
+		#{passwordHash},
+		'USER', 'Y',
+		#{oauthProvider}, #{oauthId},
+		#{emailVerifiedYn},
+		CASE WHEN #{emailVerifiedYn} = 'Y' THEN CURRENT_DATE ELSE NULL END,
+		CURRENT_DATE, CURRENT_DATE
+		)
+	</insert>
+
+	<!-- 일반 탈퇴계정 재가입 -->
 	<update id="reactivateUser" parameterType="UserVO">
 		UPDATE TB_USER
 		SET USER_NAME = #{userName},
-
 		EMAIL_ENC = #{emailEnc},
 		EMAIL_HASH = #{emailHash},
 		PHONE_ENC = #{phoneEnc, jdbcType=VARCHAR},
 		PHONE_HASH = #{phoneHash, jdbcType=VARCHAR},
-
 		PASSWORD_HASH = #{passwordHash},
-
 		ROLE = 'USER',
 		USE_YN = 'Y',
+		OAUTH_PROVIDER = 'LOCAL',
+		OAUTH_ID = NULL,
 		WITHDRAW_DT = NULL,
-
 		EMAIL_VERIFIED_YN = 'N',
 		EMAIL_VERIFY_TOKEN_HASH = #{emailVerifyTokenHash},
-		EMAIL_VERIFY_EXPIRES_DT = CURRENT_DATE + (1/24),
+		EMAIL_VERIFY_EXPIRES_DT = CURRENT_DATE + 1,
 		EMAIL_VERIFY_SENT_DT = CURRENT_DATE,
 		EMAIL_VERIFIED_DT = NULL,
-
 		LOGIN_FAIL_CNT = 0,
 		LOGIN_LOCK_UNTIL_DT = NULL,
 		LAST_LOGIN_DT = NULL,
 		LAST_LOGIN_IP = NULL,
 		PWD_RESET_TOKEN_HASH = NULL,
 		PWD_RESET_EXPIRES_DT = NULL,
-
 		UPD_DT = CURRENT_DATE
 		WHERE USER_ID = #{userId}
 		AND USE_YN = 'N'
 	</update>
 
-	<!-- 링크 클릭 인증: 토큰해시 + 만료 + 아직 미인증 조건 -->
+	<!-- 소셜 탈퇴계정 재가입 -->
+	<update id="reactivateSocialUser" parameterType="UserVO">
+		UPDATE TB_USER
+		SET USER_NAME = #{userName},
+		EMAIL_ENC = #{emailEnc},
+		EMAIL_HASH = #{emailHash},
+		PHONE_ENC = NULL,
+		PHONE_HASH = NULL,
+		PASSWORD_HASH = #{passwordHash},
+		ROLE = 'USER',
+		USE_YN = 'Y',
+		OAUTH_PROVIDER = #{oauthProvider},
+		OAUTH_ID = #{oauthId},
+		WITHDRAW_DT = NULL,
+		EMAIL_VERIFIED_YN = #{emailVerifiedYn},
+		EMAIL_VERIFIED_DT = CASE WHEN #{emailVerifiedYn} = 'Y' THEN CURRENT_DATE ELSE NULL END,
+		EMAIL_VERIFY_TOKEN_HASH = NULL,
+		EMAIL_VERIFY_EXPIRES_DT = NULL,
+		EMAIL_VERIFY_SENT_DT = NULL,
+		LOGIN_FAIL_CNT = 0,
+		LOGIN_LOCK_UNTIL_DT = NULL,
+		LAST_LOGIN_DT = NULL,
+		LAST_LOGIN_IP = NULL,
+		PWD_RESET_TOKEN_HASH = NULL,
+		PWD_RESET_EXPIRES_DT = NULL,
+		UPD_DT = CURRENT_DATE
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'N'
+	</update>
+
+	<!-- 링크 클릭 인증 -->
 	<update id="verifyEmailByTokenHash" parameterType="string">
 		UPDATE TB_USER
-		SET EMAIL_VERIFIED_YN='Y',
-		EMAIL_VERIFIED_DT=CURRENT_DATE,
-		EMAIL_VERIFY_TOKEN_HASH=NULL,
-		EMAIL_VERIFY_EXPIRES_DT=NULL,
-		UPD_DT=CURRENT_DATE
+		SET EMAIL_VERIFIED_YN = 'Y',
+		EMAIL_VERIFIED_DT = CURRENT_DATE,
+		EMAIL_VERIFY_TOKEN_HASH = NULL,
+		EMAIL_VERIFY_EXPIRES_DT = NULL,
+		UPD_DT = CURRENT_DATE
 		WHERE EMAIL_VERIFY_TOKEN_HASH = #{tokenHash}
-		AND EMAIL_VERIFIED_YN='N'
+		AND USE_YN = 'Y'
+		AND EMAIL_VERIFIED_YN = 'N'
 		AND EMAIL_VERIFY_EXPIRES_DT >= CURRENT_DATE
 	</update>
 
+	<!-- 재발송 토큰 갱신 -->
 	<update id="updateVerifyTokenByEmailHash" parameterType="UserVO">
 		UPDATE TB_USER
 		SET EMAIL_VERIFY_TOKEN_HASH = #{emailVerifyTokenHash},
-		EMAIL_VERIFY_EXPIRES_DT = CURRENT_DATE + (30/1440),
-		EMAIL_VERIFY_SENT_DT =CURRENT_DATE,
+		EMAIL_VERIFY_EXPIRES_DT = CURRENT_DATE + 1,
+		EMAIL_VERIFY_SENT_DT = CURRENT_DATE,
 		UPD_DT = CURRENT_DATE
 		WHERE EMAIL_HASH = #{emailHash}
 		AND EMAIL_VERIFIED_YN = 'N'
 		AND USE_YN = 'Y'
 	</update>
 
-	<!-- ========================= -->
 	<!-- 아이디 중복 체크 -->
-	<!-- ========================= -->
 	<select id="selectUseYnByUserId" parameterType="string"
 		resultType="string">
 		SELECT USE_YN
@@ -132,10 +224,7 @@
 		WHERE USER_ID = #{userId}
 	</select>
 
-	<!-- ========================= -->
-	<!-- 이메일 중복 체크 -->
-	<!-- EMAIL_HASH 기준 -->
-	<!-- ========================= -->
+	<!-- 인증 완료 이메일 카운트 -->
 	<select id="countByEmailHash" parameterType="string"
 		resultType="int">
 		SELECT COUNT(1)
@@ -155,8 +244,9 @@
 		PASSWORD_HASH AS passwordHash,
 		ROLE AS role,
 		USE_YN AS useYn,
+		OAUTH_PROVIDER AS oauthProvider,
+		OAUTH_ID AS oauthId,
 		EMAIL_VERIFIED_YN AS emailVerifiedYn,
-
 		LOGIN_FAIL_CNT AS loginFailCnt,
 		LOGIN_LOCK_UNTIL_DT AS loginLockUntilDt,
 		LAST_LOGIN_DT AS lastLoginDt,
@@ -171,6 +261,8 @@
 		FROM TB_USER
 		WHERE EMAIL_HASH = #{emailHash}
 		AND USE_YN = 'Y'
+		ORDER BY CASE WHEN EMAIL_VERIFIED_YN = 'Y' THEN 0 ELSE 1 END, REG_DT DESC
+		FETCH FIRST 1 ROWS ONLY
 	</select>
 
 	<select id="selectForResendByEmailHash" parameterType="string"
@@ -189,6 +281,8 @@
 	      EMAIL_VERIFY_SENT_DT IS NULL
 	      OR EMAIL_VERIFY_SENT_DT < CURRENT_DATE - (1/1440)
 	    )
+	  ORDER BY REG_DT DESC
+	  FETCH FIRST 1 ROWS ONLY
 	  ]]>
 	</select>
 
@@ -199,6 +293,8 @@
 		WHERE EMAIL_HASH = #{emailHash}
 		AND USE_YN = 'Y'
 		AND EMAIL_VERIFIED_YN = 'N'
+		ORDER BY REG_DT DESC
+		FETCH FIRST 1 ROWS ONLY
 	</select>
 
 	<update id="increaseLoginFailAndLock" parameterType="string">
@@ -238,6 +334,7 @@
 		PHONE_ENC AS phoneEnc,
 		ROLE AS role,
 		USE_YN AS useYn,
+		OAUTH_PROVIDER AS oauthProvider,
 		EMAIL_VERIFIED_YN AS emailVerifiedYn,
 		REG_DT AS regDt,
 		LAST_LOGIN_DT AS lastLoginDt,
@@ -262,15 +359,12 @@
 		AND USE_YN = 'Y'
 	</update>
 
-	<!-- ========================= -->
-	<!-- 회원 탈퇴 처리 (Soft Delete) -->
-	<!-- 개인정보 "무효화" + 보안 상태 초기화 -->
-	<!-- NOTE: EMAIL_ENC/EMAIL_HASH는 NOT NULL이므로 NULL 대신 무효값으로 덮어씀 -->
-	<!-- ========================= -->
+	<!-- 회원 탈퇴 처리 (Soft Delete + 개인정보 및 소셜 식별자 무효화) -->
 	<update id="deactivateUser" parameterType="string">
 		UPDATE TB_USER
 		SET USE_YN = 'N',
 		WITHDRAW_DT = CURRENT_DATE,
+		OAUTH_ID = NULL,
 		EMAIL_ENC = 'WITHDRAWN:' || RAWTOHEX(DBMS_CRYPTO.RANDOMBYTES(8)),
 		EMAIL_HASH = RAWTOHEX(DBMS_CRYPTO.RANDOMBYTES(32)),
 		PHONE_ENC = NULL,
@@ -301,7 +395,7 @@
 		AND USE_YN = 'Y'
 	</update>
 
-	<!-- 비밀번호 재설정 토큰으로 사용자 조회 (토큰 해시 매칭) -->
+	<!-- 비밀번호 재설정 토큰으로 사용자 조회 -->
 	<select id="selectByPwdResetTokenHash" parameterType="string"
 		resultType="UserVO">
 	  <![CDATA[
@@ -310,6 +404,7 @@
 	    EMAIL_ENC            AS emailEnc,
 	    EMAIL_HASH           AS emailHash,
 	    USE_YN               AS useYn,
+	    OAUTH_PROVIDER       AS oauthProvider,
 	    PWD_RESET_EXPIRES_DT AS pwdResetExpiresDt
 	  FROM TB_USER
 	  WHERE PWD_RESET_TOKEN_HASH = #{tokenHash}
@@ -336,7 +431,7 @@
 		WHERE USER_ID = #{userId}
 	</update>
 
-	<!-- 로그인 실패 로그 쌓기 -->
+	<!-- 로그인 실패 로그 -->
 	<insert id="insertLoginFailLog" parameterType="LoginFailLogVO">
 		INSERT INTO TB_LOGIN_FAIL_LOG (
 		LOG_ID,
@@ -357,14 +452,16 @@
 		)
 	</insert>
 
-	<!-- 아이디 조회 (활성 + 이메일인증) -->
+	<!-- 아이디 조회 (일반 회원 + 활성 + 이메일인증 완료 계정만) -->
 	<select id="selectUserIdByEmailHash" parameterType="string"
 		resultType="string">
 		SELECT USER_ID
 		FROM TB_USER
 		WHERE EMAIL_HASH = #{emailHash}
 		AND USE_YN = 'Y'
+		AND OAUTH_PROVIDER = 'LOCAL'
 		AND EMAIL_VERIFIED_YN = 'Y'
+		FETCH FIRST 1 ROWS ONLY
 	</select>
 
 	<!-- 아이디로 이메일 조회 -->

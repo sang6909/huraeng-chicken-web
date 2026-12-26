@@ -10,6 +10,7 @@ import javax.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -75,7 +76,7 @@ public class AdminUserController {
 	}
 
 	// 권한 변경
-	@RequestMapping("/updateRole.do")
+	@RequestMapping(value = "/updateRole.do", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> updateRole(@RequestParam("userId") String userId, @RequestParam("role") String role,
 			HttpSession session) throws Exception {
@@ -119,7 +120,7 @@ public class AdminUserController {
 	}
 
 	// 활성/비활성 변경
-	@RequestMapping("/updateUseYn.do")
+	@RequestMapping(value = "/updateUseYn.do", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> updateUseYn(@RequestParam("userId") String userId, @RequestParam("useYn") String useYn,
 			HttpSession session) throws Exception {
@@ -158,7 +159,7 @@ public class AdminUserController {
 	}
 
 	// 잠금 해제
-	@RequestMapping("/unlock.do")
+	@RequestMapping(value = "/unlock.do", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> unlock(@RequestParam("userId") String userId, HttpSession session) throws Exception {
 

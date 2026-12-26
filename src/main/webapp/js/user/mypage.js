@@ -1,15 +1,9 @@
 (function ($) {
   "use strict";
 
-  /* =========================================================
-     MYPAGE.JS (jQuery)
-     - 비밀번호 변경: 정책(공백X, 8~50) + 실시간 일치 + submit 방어
-     - 회원 탈퇴: 2중 확인 + 입력 기본 검증(선택이지만 추천)
-     ========================================================= */
-
-  // ===== 정책 설정 =====
   var PW_MIN = 8;
   var PW_MAX = 50;
+  var baseCtx = window.ctx || "";
 
   function stripSpaces(v) {
     return (v || "").replace(/\s/g, "");
@@ -22,128 +16,154 @@
   }
 
   function setHelp($out, msg, ok) {
-    if (!$out || $out.length === 0) return;
-    $out.text(msg || "");
-    // help + (ok/bad)만 유지
-    $out.removeClass("ok bad").addClass(ok === true ? "ok" : (ok === false ? "bad" : ""));
+    if (!$out || !$out.length) return;
+    $out.text(msg || "").removeClass("ok bad");
+    if (ok === true) $out.addClass("ok");
+    else if (ok === false) $out.addClass("bad");
+  }
+
+  function startCooldown($btn, sec) {
+    var remain = parseInt(sec, 10) || 60;
+    var originalText = $btn.data("origText") || $btn.text();
+    $btn.data("origText", originalText);
+    $btn.prop("disabled", true).text("다시 보내기 (" + remain + "초)");
+
+    var old = $btn.data("timer");
+    if (old) clearInterval(old);
+
+    var t = setInterval(function () {
+      remain--;
+      if (remain <= 0) {
+        clearInterval(t);
+        $btn.removeData("timer").prop("disabled", false).text(originalText);
+      } else {
+        $btn.text("다시 보내기 (" + remain + "초)");
+      }
+    }, 1000);
+    $btn.data("timer", t);
   }
 
   $(function () {
+    // 비밀번호 보기/숨김 토글
+    $(document).on("click", ".js-pwToggle", function () {
+      var targetSel = $(this).attr("data-target");
+      var $input = targetSel ? $(targetSel) : $();
+      if (!$input.length) return;
+      var isPw = $input.attr("type") === "password";
+      $input.attr("type", isPw ? "text" : "password");
+      $(this).text(isPw ? "숨김" : "보기");
+    });
 
-    /* =========================================================
-       1) 비밀번호 변경 폼
-       ========================================================= */
+    // 마이페이지에서 인증 메일 직접 재발송
+    $(document).on("click", "#btnResendVerifyMyPage", function () {
+      var $btn = $(this).prop("disabled", true);
+      var $msg = $("#mypVerifyMsg");
+      $msg.removeClass("ok bad").text("");
+
+      $.ajax({
+        url: baseCtx + "/user/resendVerifyPending.do",
+        type: "POST",
+        dataType: "json"
+      })
+        .done(function (res) {
+          if (res && res.ok) {
+            $msg.addClass("ok").text(res.msg || "인증 메일을 발송했습니다. 메일함(스팸함 포함)을 확인해주세요.");
+            startCooldown($btn, 60);
+            return;
+          }
+          var errText = (res && res.errorMsg) ? res.errorMsg : "요청을 처리할 수 없습니다.";
+          $msg.addClass("bad").text(errText);
+          if (res && res.errorSec) startCooldown($btn, res.errorSec);
+          else $btn.prop("disabled", false);
+        })
+        .fail(function () {
+          $msg.addClass("bad").text("발송에 실패했습니다. 잠시 후 다시 시도해주세요.");
+          $btn.prop("disabled", false);
+        });
+    });
+
+    // 1) 비밀번호 변경 폼 (일반 회원만 DOM 존재)
     var $pwForm = $("#pwForm");
     var $pw1 = $("#newPassword");
     var $pw2 = $("#newPassword2");
     var $out = $("#pwMatch");
 
-    // (선택) maxlength 동기화: HTML에 이미 있으면 이건 중복이어도 무해
-    if ($pw1.length) $pw1.attr("maxlength", PW_MAX);
-    if ($pw2.length) $pw2.attr("maxlength", PW_MAX);
-
     function checkMatch(live) {
-      if ($pw1.length === 0 || $pw2.length === 0 || $out.length === 0) return false;
+      if (!$pw1.length || !$pw2.length || !$out.length) return false;
 
-      // 공백 즉시 제거
       var aRaw = $pw1.val() || "";
       var bRaw = $pw2.val() || "";
       var a = stripSpaces(aRaw);
       var b = stripSpaces(bRaw);
-
       if (a !== aRaw) $pw1.val(a);
       if (b !== bRaw) $pw2.val(b);
 
-      // 둘 다 비었으면 메시지 제거
       if (a.length === 0 && b.length === 0) {
         setHelp($out, "", null);
         return false;
       }
-
-      // 새 비번 정책 위반
       if (a.length > 0 && !isPwValid(a)) {
         setHelp($out, "비밀번호는 공백 없이 " + PW_MIN + "~" + PW_MAX + "자로 입력해주세요.", false);
         return false;
       }
-
-      // 확인칸이 비었으면(입력 중 가이드)
       if (b.length === 0) {
-        setHelp($out, live ? "비밀번호 확인을 입력해주세요." : "", null);
+        setHelp($out, live ? "비밀번호 확인을 입력해주세요." : "새 비밀번호 확인을 입력해주세요.", live ? null : false);
         return false;
       }
-
-      // 일치 여부
       if (a === b) {
         setHelp($out, "비밀번호가 일치합니다.", true);
         return true;
-      } else {
-        setHelp($out, "비밀번호가 일치하지 않습니다.", false);
-        return false;
       }
+      setHelp($out, "비밀번호가 일치하지 않습니다.", false);
+      return false;
     }
 
-    // 실시간 체크: 입력하자마자
-    $pw1.on("input", function () { checkMatch(true); });
-    $pw2.on("input", function () { checkMatch(true); });
+    if ($pwForm.length) {
+      $pw1.on("input", function () { checkMatch(true); });
+      $pw2.on("input", function () { checkMatch(true); });
 
-    // submit 최종 방어
-    $pwForm.on("submit", function (e) {
-      var ok = checkMatch(false);
-      if (!ok) {
-        e.preventDefault();
-        // 포커스 이동
-        if ($pw2.val().length === 0) $pw2.focus();
-        else $pw1.focus();
-        return false;
-      }
-    });
+      $pwForm.on("submit", function (e) {
+        if (!checkMatch(false)) {
+          e.preventDefault();
+          if (($pw2.val() || "").length === 0) $pw2.focus();
+          else $pw1.focus();
+          return false;
+        }
+        return true;
+      });
+    }
 
-
-    /* =========================================================
-       2) 회원 탈퇴 폼
-       - 기존 2중 확인 유지
-       - 비밀번호 입력도 최소정책으로 1차 검증(선택)
-       ========================================================= */
+    // 2) 회원 탈퇴 폼 (소셜 회원은 비밀번호 검증 생략)
     var $wdForm = $("#withdrawForm");
     var $wdPw = $("#withdrawPw");
 
-    if ($wdPw.length) $wdPw.attr("maxlength", PW_MAX);
-
-    // 공백 즉시 제거(선택)
-    $wdPw.on("input", function () {
-      var raw = $wdPw.val() || "";
-      var cleaned = stripSpaces(raw);
-      if (cleaned !== raw) $wdPw.val(cleaned);
-    });
+    if ($wdPw.length) {
+      $wdPw.on("input", function () {
+        var raw = $wdPw.val() || "";
+        var cleaned = stripSpaces(raw);
+        if (cleaned !== raw) $wdPw.val(cleaned);
+      });
+    }
 
     $wdForm.on("submit", function (e) {
+      var isSocial = ($wdForm.attr("data-social") === "Y");
 
-      // (선택) 비밀번호 기본 검증
-      if ($wdPw.length) {
-        var v = $wdPw.val() || "";
-        if (!isPwValid(v)) {
-          e.preventDefault();
-          alert("비밀번호는 공백 없이 " + PW_MIN + "~" + PW_MAX + "자로 입력해주세요.");
-          $wdPw.focus();
-          return false;
-        }
+      if (!isSocial && $wdPw.length && !isPwValid($wdPw.val() || "")) {
+        e.preventDefault();
+        alert("비밀번호는 공백 없이 " + PW_MIN + "~" + PW_MAX + "자로 입력해주세요.");
+        $wdPw.focus();
+        return false;
       }
-
-      // 2중 확인
-      var ok = window.confirm('정말 탈퇴하시겠습니까?\n탈퇴 후에는 복구할 수 없습니다.');
-      if (!ok) {
+      if (!window.confirm("정말 탈퇴하시겠습니까?\n탈퇴 후에는 복구할 수 없습니다.")) {
         e.preventDefault();
         return false;
       }
-
-      var ok2 = window.prompt('탈퇴하려면 "탈퇴"를 입력하세요.');
-      if (ok2 !== "탈퇴") {
+      if (window.prompt('탈퇴하려면 "탈퇴"를 입력하세요.') !== "탈퇴") {
         e.preventDefault();
-        alert('문구가 일치하지 않아 탈퇴가 취소되었습니다.');
+        alert("문구가 일치하지 않아 탈퇴가 취소되었습니다.");
         return false;
       }
+      return true;
     });
-
   });
-
 })(window.jQuery);

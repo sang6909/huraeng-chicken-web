@@ -1,269 +1,391 @@
-$(function() {
-	function isEmpty(v) { return !v || $.trim(v) === ""; }
+$(function () {
+  "use strict";
 
-	var userIdOk = false;
-	var emailOk = false;
-	var pwOk = false;
-	var pwConfirmOk = false;
+  var baseCtx = window.ctx || "";
+  var idRegex = /^[a-z0-9]{4,20}$/;
+  var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var pwRegex = /^[\S]{8,50}$/;
 
-	var lastUserId = null;
-	var lastEmail = null;
+  var userIdOk = false;
+  var emailOk = false;
+  var checkedUserId = "";
+  var checkedEmail = "";
+  var idTimer = null;
+  var emailTimer = null;
+  var allowSubmit = false;
 
-	function setMsg($el, msg, ok) {
-		$el.text(msg || "");
-		$el.removeClass("ok bad").addClass(ok ? "ok" : "bad");
-	}
+  function isEmpty(v) {
+    return !v || $.trim(v) === "";
+  }
 
-	function updateSubmit() {
-		$("#joinSubmit").prop("disabled", !(userIdOk && emailOk && pwOk && pwConfirmOk));
-	}
+  function setMsg($el, msg, status) {
+    if (!$el || !$el.length) return;
+    $el.text(msg || "").removeClass("ok bad is-info");
+    if (status === true) $el.addClass("ok");
+    else if (status === false) $el.addClass("bad");
+    else if (status === "info") $el.addClass("is-info");
+  }
 
-	// 초기 상태
-	$("#resendBox").hide();
-	setMsg($("#userIdMsg"), "", true);
-	setMsg($("#emailMsg"), "", true);
-	setMsg($("#pwMsg"), "", true);
-	setMsg($("#pwConfirmMsg"), "", true);
-	updateSubmit();
+  // 비밀번호 보기/숨김 토글
+  $(document).on("click", ".js-pwToggle", function () {
+    var targetSel = $(this).attr("data-target");
+    var $input = targetSel ? $(targetSel) : $();
+    if (!$input.length) return;
+    var isPw = $input.attr("type") === "password";
+    $input.attr("type", isPw ? "text" : "password");
+    $(this).text(isPw ? "숨김" : "보기");
+  });
 
-	// -------------------------
-	// 아이디 중복 체크
-	// -------------------------
-	$("#userId").on("blur", function() {
-		var userId = $.trim($(this).val());
-		var idRegex = /^[a-z0-9]{4,20}$/;
+  // 쿨다운 타이머
+  function startCooldown($btn, sec) {
+    var remain = parseInt(sec, 10) || 60;
+    var originalText = $btn.data("origText") || $btn.text();
+    $btn.data("origText", originalText);
+    $btn.prop("disabled", true);
+    $btn.text("다시 보내기 (" + remain + "초)");
 
-		if (userId.length === 0) {
-			setMsg($("#userIdMsg"), "아이디를 입력해주세요.", false);
-			userIdOk = false;
-			updateSubmit();
-			return;
-		}
+    var oldTimer = $btn.data("cooldownTimer");
+    if (oldTimer) clearInterval(oldTimer);
 
-		if (!idRegex.test(userId)) {
-			setMsg($("#userIdMsg"), "아이디는 영문 소문자와 숫자만 4~20자로 입력해주세요.", false);
-			userIdOk = false;
-			updateSubmit();
-			return;
-		}
+    var timer = setInterval(function () {
+      remain--;
+      if (remain <= 0) {
+        clearInterval(timer);
+        $btn.removeData("cooldownTimer");
+        $btn.prop("disabled", false).text(originalText);
+      } else {
+        $btn.text("다시 보내기 (" + remain + "초)");
+      }
+    }, 1000);
+    $btn.data("cooldownTimer", timer);
+  }
 
-		// 여기까지 왔으면 형식 OK → 중복체크
-		setMsg($("#userIdMsg"), "확인 중...", true);
+  // 인증 메일 재발송 (join.jsp 미인증 안내 박스 & joinSuccess.jsp 공용)
+  $(document).on("click", "#btnResendVerify", function () {
+    var email = $.trim($("#email").val() || "");
+    if (isEmpty(email)) return;
 
-		$.getJSON(ctx + "/user/checkUserId.do", { userId: userId })
-			.done(function(res) {
-				if (res.available === true) {
-					userIdOk = true;
-					setMsg($("#userIdMsg"), "사용 가능한 아이디입니다.", true);
-				} else {
-					userIdOk = false;
-					setMsg($("#userIdMsg"), "이미 사용 중인 아이디입니다.", false);
-				}
-				updateSubmit();
-			});
-	});
+    var $btn = $(this).prop("disabled", true);
+    var $okBox = $("#resendMsg");
+    var $errBox = $("#resendErr");
 
-	var pwRegex = /^[\S]{8,50}$/;
+    if ($okBox.length) $okBox.hide().text("");
+    if ($errBox.length) $errBox.hide().text("");
 
-	$("#password").on("input", function() {
-		this.value = this.value.replace(/\s/g, "");
-	});
+    $.ajax({
+      url: baseCtx + "/user/resendVerifyByEmail.do",
+      type: "POST",
+      dataType: "json",
+      data: { email: email }
+    })
+      .done(function (res) {
+        if (res && res.ok) {
+          var okText = res.msg || "인증 메일을 다시 발송했습니다. 메일함(스팸함 포함)을 확인해주세요.";
+          if ($okBox.length) $okBox.text(okText).show();
+          else alert(okText);
+          startCooldown($btn, 60);
+          return;
+        }
 
-	$("#password").on("blur", function() {
-		var pw = $(this).val();
+        var errText = (res && res.errorMsg) ? res.errorMsg : "요청을 처리할 수 없습니다.";
+        if ($errBox.length) $errBox.text(errText).show();
+        else alert(errText);
 
-		if (!pw) {
-			pwOk = false;
-			setMsg($("#pwMsg"), "비밀번호를 입력해주세요.", false);
-		} else if (!pwRegex.test(pw)) {
-			pwOk = false;
-			setMsg($("#pwMsg"), "비밀번호는 공백 없이 8~50자로 입력해주세요.", false);
-		} else {
-			pwOk = true;
-			setMsg($("#pwMsg"), "사용 가능한 비밀번호입니다.", true);
-		}
+        var sec = (res && res.errorSec) ? parseInt(res.errorSec, 10) : 0;
+        if (!sec && errText.indexOf("초") > -1) {
+          var match = errText.match(/(\d+)초/);
+          if (match) sec = parseInt(match[1], 10);
+        }
 
-		// 비밀번호가 바뀌면 확인은 무조건 다시 검사
-		pwConfirmOk = false;
-		setMsg($("#pwConfirmMsg"), "", true);
+        if (sec > 0) startCooldown($btn, sec);
+        else $btn.prop("disabled", false);
+      })
+      .fail(function () {
+        var failText = "재발송에 실패했습니다. 잠시 후 다시 시도해주세요.";
+        if ($errBox.length) $errBox.text(failText).show();
+        else alert(failText);
+        $btn.prop("disabled", false);
+      });
+  });
 
-		updateSubmit();
-	});
+  // 아래는 join.jsp 전용
+  var $form = $("#joinForm");
+  if (!$form.length) return;
 
-	$("#passwordConfirm").on("input", function() {
-		var pw = $("#password").val();
-		var pw2 = $(this).val();
+  // 약관 전체 동의 & 개별 동의 & 아코디언 보기
+  var $agreeAll = $("#agreeAll");
+  var $agreeChks = $(".js-agreeChk");
 
-		if (!pw2) {
-			pwConfirmOk = false;
-			setMsg($("#pwConfirmMsg"), "비밀번호를 다시 입력해주세요.", false);
-		} else if (pw !== pw2) {
-			pwConfirmOk = false;
-			setMsg($("#pwConfirmMsg"), "비밀번호가 일치하지 않습니다.", false);
-		} else {
-			pwConfirmOk = true;
-			setMsg($("#pwConfirmMsg"), "비밀번호가 일치합니다.", true);
-		}
+  function syncAgreeAll() {
+    var allChecked = $agreeChks.length > 0 && $agreeChks.filter(":checked").length === $agreeChks.length;
+    $agreeAll.prop("checked", allChecked);
+  }
 
-		updateSubmit();
-	});
+  $agreeAll.on("change", function () {
+    $agreeChks.prop("checked", this.checked);
+  });
 
-	// -------------------------
-	// 이메일 중복/상태 체크 + (미인증) 재전송 버튼
-	// -------------------------
-	$("#email").on("blur", function() {
-		var email = $.trim($(this).val());
-		if (isEmpty(email)) {
-			emailOk = false;
-			$("#resendBox").hide();
-			setMsg($("#emailMsg"), "이메일을 입력해주세요.", false);
-			updateSubmit();
-			return;
-		}
+  $agreeChks.on("change", syncAgreeAll);
+  syncAgreeAll();
 
-		if (email === lastEmail) {
-			updateSubmit();
-			return;
-		}
-		lastEmail = email;
+  $(document).on("click", ".js-agreeToggle", function () {
+    var $btn = $(this);
+    var $box = $($btn.attr("data-target"));
+    if (!$box.length) return;
+    var willOpen = $box.prop("hidden");
+    $box.prop("hidden", !willOpen);
+    $btn.attr("aria-expanded", willOpen ? "true" : "false").text(willOpen ? "닫기" : "보기");
+  });
 
-		setMsg($("#emailMsg"), "확인 중...", true);
-		$("#resendBox").hide();
+  // 아이디 중복 체크
+  function checkUserId(cb) {
+    var raw = $("#userId").val() || "";
+    var uid = $.trim(raw).toLowerCase();
+    if (uid !== raw) $("#userId").val(uid);
 
-		$.getJSON(ctx + "/user/checkEmail.do", { email: email })
-			.done(function(res) {
-				if (res && res.available === true) {
-					emailOk = true;
-					setMsg($("#emailMsg"), "사용 가능한 이메일입니다.", true);
-					$("#resendBox").hide();
-				} else {
-					// 이메일 UNIQUE라서 둘 다 가입은 막는 게 맞음
-					emailOk = false;
+    if (!uid) {
+      userIdOk = false;
+      checkedUserId = "";
+      setMsg($("#userIdMsg"), "아이디를 입력해주세요.", false);
+      if (cb) cb(false);
+      return;
+    }
 
-					if (res && res.reason === "UNVERIFIED") {
-						setMsg($("#emailMsg"), "이미 가입 요청된 이메일입니다(미인증). 인증 메일을 다시 보내세요.", false);
-						$("#resendBox").show();
-					} else {
-						setMsg($("#emailMsg"), "이미 사용 중인 이메일입니다. 아이디/비밀번호 찾기를 이용하세요.", false);
-						$("#resendBox").hide();
-					}
-				}
-				updateSubmit();
-			})
-			.fail(function() {
-				emailOk = false;
-				$("#resendBox").hide();
-				setMsg($("#emailMsg"), "이메일 중복확인에 실패했습니다. 잠시 후 다시 시도해주세요.", false);
-				updateSubmit();
-			});
-	});
+    if (!idRegex.test(uid)) {
+      userIdOk = false;
+      checkedUserId = uid;
+      setMsg($("#userIdMsg"), "영문 소문자와 숫자 4~20자로 입력해주세요.", false);
+      if (cb) cb(false);
+      return;
+    }
 
-	// 재전송 버튼 클릭
-	$("#btnResendVerify").on("click", function() {
-		var email = $.trim($("#email").val());
-		if (isEmpty(email)) return;
+    if (checkedUserId === uid && userIdOk) {
+      if (cb) cb(true);
+      return;
+    }
 
-		var $btn = $(this);
-		$btn.prop("disabled", true);
+    setMsg($("#userIdMsg"), "아이디 확인 중...", "info");
+    $.getJSON(baseCtx + "/user/checkUserId.do", { userId: uid })
+      .done(function (res) {
+        if ($.trim($("#userId").val()).toLowerCase() !== uid) return;
+        checkedUserId = uid;
+        if (res && res.available === true) {
+          userIdOk = true;
+          setMsg($("#userIdMsg"), res.status === "WITHDRAWN" ? "재가입 가능한 아이디입니다." : "사용 가능한 아이디입니다.", true);
+        } else {
+          userIdOk = false;
+          setMsg($("#userIdMsg"), (res && res.message) ? res.message : "이미 사용 중인 아이디입니다.", false);
+        }
+        if (cb) cb(userIdOk);
+      })
+      .fail(function () {
+        userIdOk = false;
+        checkedUserId = "";
+        setMsg($("#userIdMsg"), "중복 확인에 실패했습니다. 잠시 후 다시 시도해주세요.", false);
+        if (cb) cb(false);
+      });
+  }
 
-		$.ajax({
-			url: ctx + "/user/resendVerifyByEmail.do",
-			type: "POST",
-			dataType: "json",
-			data: { email: email }
-		})
-			.done(function(res) {
-				if (res.ok) {
-					alert(res.msg || "인증 메일을 다시 발송했습니다. 이메일을 확인해주세요.");
-					startCooldown($btn, 60); // 성공 시에도 1분 쿨타임
-				} else {
-					if (res.errorMsg && res.errorMsg.indexOf("초 후") > -1) {
-						// 메시지에서 숫자 추출
-						var match = res.errorMsg.match(/(\d+)초/);
-						if (match) {
-							var sec = parseInt(match[1], 10);
-							alert(res.errorMsg);
-							startCooldown($btn, sec);
-							return;
-						}
-					}
-					alert(res.errorMsg || "요청을 처리할 수 없습니다.");
-					$btn.prop("disabled", false);
-				}
-			})
-			.fail(function() {
-				alert("재발송에 실패했습니다. 잠시 후 다시 시도해주세요.");
-				$btn.prop("disabled", false);
-			});
-	});
+  // 이메일 중복 체크
+  function checkEmail(cb) {
+    var email = $.trim($("#email").val() || "").toLowerCase();
+    $("#email").val(email);
 
-	function startCooldown($btn, sec) {
-		var remain = sec;
+    if (!email) {
+      emailOk = false;
+      checkedEmail = "";
+      $("#resendBox").hide();
+      setMsg($("#emailMsg"), "이메일을 입력해주세요.", false);
+      if (cb) cb(false);
+      return;
+    }
 
-		$btn.prop("disabled", true);
-		var originalText = $btn.text();
+    if (!emailRegex.test(email)) {
+      emailOk = false;
+      checkedEmail = email;
+      $("#resendBox").hide();
+      setMsg($("#emailMsg"), "올바른 이메일 형식을 입력해주세요.", false);
+      if (cb) cb(false);
+      return;
+    }
 
-		$btn.text("다시 보내기 (" + remain + "초)");
+    if (checkedEmail === email && emailOk) {
+      if (cb) cb(true);
+      return;
+    }
 
-		var timer = setInterval(function() {
-			remain--;
+    setMsg($("#emailMsg"), "이메일 확인 중...", "info");
+    $("#resendBox").hide();
 
-			if (remain <= 0) {
-				clearInterval(timer);
-				$btn.prop("disabled", false);
-				$btn.text(originalText);
-			} else {
-				$btn.text("다시 보내기 (" + remain + "초)");
-			}
-		}, 1000);
-	}
+    $.getJSON(baseCtx + "/user/checkEmail.do", { email: email })
+      .done(function (res) {
+        if ($.trim($("#email").val()).toLowerCase() !== email) return;
+        checkedEmail = email;
+        if (res && res.available === true) {
+          emailOk = true;
+          setMsg($("#emailMsg"), "사용 가능한 이메일입니다.", true);
+          $("#resendBox").hide();
+        } else {
+          emailOk = false;
+          if (res && res.reason === "UNVERIFIED") {
+            setMsg($("#emailMsg"), "이미 가입된 이메일입니다(미인증). 로그인 후 마이페이지에서 인증하거나 아래 버튼으로 재발송하세요.", false);
+            $("#resendBox").show();
+          } else {
+            setMsg($("#emailMsg"), "이미 가입된 이메일입니다. 로그인 또는 아이디/비밀번호 찾기를 이용해주세요.", false);
+            $("#resendBox").hide();
+          }
+        }
+        if (cb) cb(emailOk);
+      })
+      .fail(function () {
+        emailOk = false;
+        checkedEmail = "";
+        $("#resendBox").hide();
+        setMsg($("#emailMsg"), "이메일 확인에 실패했습니다. 잠시 후 다시 시도해주세요.", false);
+        if (cb) cb(false);
+      });
+  }
 
-	// -------------------------
-	// 제출 시 최종 검증
-	// -------------------------
-	$("#joinForm").on("submit", function(e) {
-		var pw = $("#password").val();
-		var pw2 = $("#passwordConfirm").val();
-		if (pw !== pw2) {
-			e.preventDefault();
-			alert("비밀번호가 일치하지 않습니다.");
-			return false;
-		}
+  function validatePw() {
+    var $pw = $("#password");
+    var raw = $pw.val() || "";
+    var clean = raw.replace(/\s/g, "");
+    if (clean !== raw) $pw.val(clean);
 
-		if (!(userIdOk && emailOk)) {
-			e.preventDefault();
-			alert("아이디/이메일 중복 확인을 완료해주세요.");
-			return false;
-		}
-	});
-});
+    if (!clean) {
+      setMsg($("#pwMsg"), "비밀번호를 입력해주세요.", false);
+      return false;
+    }
+    if (!pwRegex.test(clean)) {
+      setMsg($("#pwMsg"), "공백 없이 8~50자로 입력해주세요.", false);
+      return false;
+    }
+    setMsg($("#pwMsg"), "사용 가능한 비밀번호입니다.", true);
+    return true;
+  }
 
-$(function() {
+  function validatePwConfirm() {
+    var pw = $("#password").val() || "";
+    var pw2 = ($("#passwordConfirm").val() || "").replace(/\s/g, "");
+    $("#passwordConfirm").val(pw2);
 
-	// 1) 키 입력 차단 (숫자 + 필수 제어키만 허용)
-	$('#phone').on('keydown', function(e) {
-		var key = e.keyCode || e.which;
+    if (!pw2) {
+      setMsg($("#pwConfirmMsg"), "비밀번호 확인을 입력해주세요.", false);
+      return false;
+    }
+    if (pw !== pw2) {
+      setMsg($("#pwConfirmMsg"), "비밀번호가 일치하지 않습니다.", false);
+      return false;
+    }
+    setMsg($("#pwConfirmMsg"), "비밀번호가 일치합니다.", true);
+    return true;
+  }
 
-		// 허용 키:
-		// 숫자(0~9), 백스페이스, 탭, 방향키, 삭제
-		if (
-			(key >= 48 && key <= 57) ||     // 상단 숫자
-			(key >= 96 && key <= 105) ||    // 키패드 숫자
-			key === 8 ||                   // backspace
-			key === 9 ||                   // tab
-			key === 37 || key === 39 ||     // left/right
-			key === 46                     // delete
-		) {
-			return;
-		}
+  // 입력 + blur 실시간 체크 (모바일에서도 바로 반응)
+  $("#userId").on("input", function () {
+    var cleaned = (this.value || "").toLowerCase().replace(/\s/g, "");
+    if (this.value !== cleaned) this.value = cleaned;
+    userIdOk = false;
+    checkedUserId = "";
+    clearTimeout(idTimer);
+    if (cleaned.length >= 4) {
+      idTimer = setTimeout(function () { checkUserId(); }, 350);
+    } else if (cleaned.length === 0) {
+      setMsg($("#userIdMsg"), "", null);
+    }
+  }).on("blur", function () {
+    clearTimeout(idTimer);
+    if (!isEmpty(this.value)) checkUserId();
+  });
 
-		// 그 외 전부 차단
-		e.preventDefault();
-	});
+  $("#email").on("input", function () {
+    emailOk = false;
+    checkedEmail = "";
+    $("#resendBox").hide();
+    clearTimeout(emailTimer);
+    var v = $.trim(this.value || "");
+    if (emailRegex.test(v)) {
+      emailTimer = setTimeout(function () { checkEmail(); }, 350);
+    } else if (v.length === 0) {
+      setMsg($("#emailMsg"), "", null);
+    }
+  }).on("blur", function () {
+    clearTimeout(emailTimer);
+    if (!isEmpty(this.value)) checkEmail();
+  });
 
-	// 2) 붙여넣기/모바일 입력 대비 (숫자만 남김)
-	$('#phone').on('input', function() {
-		this.value = this.value.replace(/[^0-9]/g, '');
-	});
+  $("#password").on("input", function () {
+    var ok = validatePw();
+    if (!isEmpty($("#passwordConfirm").val())) {
+      validatePwConfirm();
+    }
+    return ok;
+  });
 
+  $("#passwordConfirm").on("input", validatePwConfirm);
+
+  // 서버 에러로 돌아와 값이 채워진 경우 자동 재검증
+  if (!isEmpty($("#userId").val())) checkUserId();
+  if (!isEmpty($("#email").val())) checkEmail();
+
+  // 최종 제출 검증 (버튼은 항상 클릭 가능 → 미확인 시 즉시 확인 후 진행)
+  $form.on("submit", function (e) {
+    if (allowSubmit) return true;
+
+    var userName = $.trim($("#userName").val() || "");
+    if (!userName || userName.length > 20) {
+      e.preventDefault();
+      alert("이름(또는 닉네임)을 1~20자로 입력해주세요.");
+      $("#userName").focus();
+      return false;
+    }
+
+    if (!validatePw()) {
+      e.preventDefault();
+      $("#password").focus();
+      return false;
+    }
+
+    if (!validatePwConfirm()) {
+      e.preventDefault();
+      $("#passwordConfirm").focus();
+      return false;
+    }
+
+    var allAgreed = $agreeChks.length > 0 && $agreeChks.filter(":checked").length === $agreeChks.length;
+    if (!allAgreed) {
+      e.preventDefault();
+      alert("필수 약관에 모두 동의해주세요.");
+      $agreeAll.focus();
+      return false;
+    }
+
+    var curUid = $.trim($("#userId").val() || "").toLowerCase();
+    var curEmail = $.trim($("#email").val() || "").toLowerCase();
+    var needIdCheck = !(checkedUserId === curUid && userIdOk);
+    var needEmailCheck = !(checkedEmail === curEmail && emailOk);
+
+    if (needIdCheck || needEmailCheck) {
+      e.preventDefault();
+      checkUserId(function (idValid) {
+        if (!idValid) {
+          $("#userId").focus();
+          return;
+        }
+        checkEmail(function (emailValid) {
+          if (!emailValid) {
+            $("#email").focus();
+            return;
+          }
+          allowSubmit = true;
+          if (window.HRLoading) window.HRLoading.open("가입 처리 중…");
+          $("#joinSubmit").prop("disabled", true);
+          $form[0].submit();
+        });
+      });
+      return false;
+    }
+
+    return true;
+  });
 });

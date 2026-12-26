@@ -78,7 +78,12 @@
           }
 
           // data-*에 넣을 값은 따옴표 깨짐 방지(간단 치환)
-          String safePublicName = publicName == null ? "" : publicName.replace("'", "&#39;").replace("\"", "&quot;");
+          String safePublicName = publicName == null ? ""
+		    : publicName.replace("&", "&amp;")
+		                .replace("<", "&lt;")
+		                .replace(">", "&gt;")
+		                .replace("\"", "&quot;")
+		                .replace("'", "&#39;");
           String safeClosedName = "휴무"; // 필요하면 title로 확장 가능
 
           out.write("<div class='"+cls+"'"

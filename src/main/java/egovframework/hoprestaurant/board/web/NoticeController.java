@@ -95,7 +95,7 @@ public class NoticeController {
 		return "layout/subLayout";
 	}
 
-	@RequestMapping("/insert.do")
+	@RequestMapping(value = "/insert.do", method = RequestMethod.POST)
 	public String insert(@ModelAttribute("vo") BoardPostVO vo,
 			@RequestParam(value = "files", required = false) MultipartFile[] files,
 			@RequestParam(value = "formToken", required = false) String formToken,

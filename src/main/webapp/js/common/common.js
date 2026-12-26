@@ -1,13 +1,94 @@
 (function () {
-  var meta = document.querySelector('meta[name="ctx"]');
-  window.ctx = meta ? (meta.getAttribute('content') || '') : '';
+  var metaCtx = document.querySelector('meta[name="ctx"]');
+  window.ctx = metaCtx ? (metaCtx.getAttribute('content') || '') : '';
+
+  var metaCsrf = document.querySelector('meta[name="_csrf"]');
+  window.HR_CSRF_TOKEN = metaCsrf ? (metaCsrf.getAttribute('content') || '') : '';
+
+  function isSameOriginUrl(url) {
+    if (!url || typeof url !== 'string') return true;
+    var trimmed = url.trim();
+    if (trimmed.charAt(0) === '/' && trimmed.indexOf('//') !== 0) return true;
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) && trimmed.indexOf('//') !== 0) return true;
+    try {
+      return new URL(trimmed, window.location.origin).origin === window.location.origin;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isSafeMethod(method) {
+    var m = String(method || 'GET').toUpperCase();
+    return m === 'GET' || m === 'HEAD' || m === 'OPTIONS' || m === 'TRACE';
+  }
+
+  function injectCsrfInput(form) {
+    if (!form || !window.HR_CSRF_TOKEN) return;
+    var method = String(form.getAttribute('method') || '').toUpperCase();
+    if (method !== 'POST') return;
+    var action = form.getAttribute('action') || '';
+    if (action && !isSameOriginUrl(action)) return;
+
+    var existing = form.querySelector('input[name="_csrf"]');
+    if (!existing) {
+      existing = document.createElement('input');
+      existing.type = 'hidden';
+      existing.name = '_csrf';
+      form.appendChild(existing);
+    }
+    existing.value = window.HR_CSRF_TOKEN;
+  }
+
+  // 1) jQuery AJAX 전역 CSRF 헤더 자동 부착
+  if (window.jQuery && $.ajaxPrefilter) {
+    $.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+      if (!window.HR_CSRF_TOKEN) return;
+      if (isSafeMethod(options.type)) return;
+      if (options.crossDomain) return;
+      if (!isSameOriginUrl(options.url)) return;
+      jqXHR.setRequestHeader('X-CSRF-TOKEN', window.HR_CSRF_TOKEN);
+    });
+  }
+
+  // 2) window.fetch 전역 CSRF 헤더 자동 부착 (Toast UI 이미지 업로드, 아케이드 게임 등)
+  if (typeof window.fetch === 'function' && !window.__HR_FETCH_WRAPPED__) {
+    window.__HR_FETCH_WRAPPED__ = true;
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      if (window.HR_CSRF_TOKEN) {
+        var url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
+        var method = (init && init.method) ? init.method : (input && input.method ? input.method : 'GET');
+        if (!isSafeMethod(method) && isSameOriginUrl(url)) {
+          var nextInit = init ? Object.assign({}, init) : {};
+          var headers = new Headers(nextInit.headers || (input && input.headers ? input.headers : undefined));
+          if (!headers.has('X-CSRF-TOKEN')) {
+            headers.set('X-CSRF-TOKEN', window.HR_CSRF_TOKEN);
+          }
+          nextInit.headers = headers;
+          return origFetch(input, nextInit);
+        }
+      }
+      return origFetch(input, init);
+    };
+  }
+
+  // 3) 모든 POST 폼에 _csrf 자동 삽입 (페이지 로드 시 + submit 직전)
+  document.addEventListener('DOMContentLoaded', function () {
+    var forms = document.querySelectorAll('form');
+    Array.prototype.forEach.call(forms, injectCsrfInput);
+  });
+
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.tagName === 'FORM') {
+      injectCsrfInput(e.target);
+    }
+  }, true);
 })();
 
 $(function () {
 
   /* =========================
    * 1) 모바일 전체메뉴(패널/오버레이) 토글
-   * - main에서만 DOM이 존재할 수 있으니 존재 체크
    * ========================= */
   function hasMobileMenuDomOpen() {
     return $('.hr-mobileMenuOverlay').length && $('.hr-mobileMenuPanel').length && $('.hr-mobileMenuToggle').length;
@@ -31,52 +112,43 @@ $(function () {
     $('.hr-mobileMenuOverlay').removeClass('is-open');
     $('.hr-mobileMenuPanel').removeClass('is-open');
     $('.hr-mobileMenuToggle').attr('aria-expanded', 'false');
-    // 검색 시트가 열려있지 않을 때만 fullpage 복구
     if (!$('#hrSearchSheet').hasClass('is-open')) {
       setFullpageEnabled(true);
     }
   }
 
-  // 다른 모듈(검색 시트 등)에서도 호출할 수 있도록 노출
   window.HRMobileMenu = {
     open: openMobileMenu,
     close: closeMobileMenu
   };
 
-  // 패널 클릭은 전파 방지(안전장치)
   $(document).on('click', '.hr-mobileMenuPanel', function (e) {
     e.stopPropagation();
   });
 
-  // 열기/닫기
   $(document).on('click', '.hr-mobileMenuToggle', function () {
     if ($('.hr-mobileMenuPanel').hasClass('is-open')) closeMobileMenu();
     else openMobileMenu();
   });
 
-  // 닫기 (X / 오버레이)
   $(document).on('click', '.hr-mobileMenuClose, .hr-mobileMenuOverlay', closeMobileMenu);
 
-  // 패널 안 링크 클릭 시 닫기(예외 포함)
   $(document).on('click', '.hr-mobileMenuPanel a', function () {
     var href = $(this).attr('href') || '';
     if (href === '#' || $(this).data('noClose')) return;
     closeMobileMenu();
   });
 
-  // ESC 닫기
   $(document).on('keydown', function (e) {
     if (e.key === 'Escape') closeMobileMenu();
   });
 
-  // 리사이즈 시(PC로 넘어가면) 자동 닫기
   $(window).on('resize', function () {
     if (window.matchMedia && window.matchMedia('(min-width: 992px)').matches) {
       closeMobileMenu();
     }
   });
 
-  // 게시판 드롭다운 aria-expanded 동기화(선택)
   $(document).on('mouseenter focusin', '.hr-navItem--dropdown', function () {
     $(this).find('.hr-navLink').attr('aria-expanded', 'true');
   });
@@ -87,8 +159,6 @@ $(function () {
 
   /* =========================
    * 2) 메인 섹션 이동 (.js-go)
-   * - fullpage 있으면 moveTo
-   * - 아니면 main.do#anchor 로 이동
    * ========================= */
   function hasFullpage() {
     return window.jQuery && $.fn && $.fn.fullpage && $('#fullpage').length;
@@ -125,16 +195,18 @@ $(function () {
 window.HRLoading = {
   open: function (text) {
     if (text) $('#hrLoading .hr-loading__text').text(text);
-    $('#hrLoading').fadeIn(120).attr('aria-hidden', 'false');
+    $('#hrLoading').addClass('is-open').attr('aria-hidden', 'false');
   },
   close: function () {
-    $('#hrLoading').hide().attr('aria-hidden', 'true');
+    $('#hrLoading').removeClass('is-open').attr('aria-hidden', 'true');
   }
 };
 
-// 뒤로가기 / bfcache 복원 때 로딩 남는 거 방지
 $(window).on('pageshow', function () {
   if (window.HRLoading) HRLoading.close();
+  $('form[data-hr-loading="true"]').each(function () {
+    $(this).data('submitting', false).find(':submit').prop('disabled', false);
+  });
 });
 
 
@@ -146,9 +218,15 @@ $(function () {
   function bindLoadingSubmit(selector, text) {
     var $f = $(selector);
     if ($f.length === 0) return;
-    $f.on('submit', function () {
-      HRLoading.open(text);
-      $(this).find(':submit').prop('disabled', true);
+    $f.attr('data-hr-loading', 'true');
+    $f.on('submit', function (e) {
+      var $form = $(this);
+      setTimeout(function () {
+        if (e.isDefaultPrevented() || $form.data('submitting')) return;
+        $form.data('submitting', true);
+        HRLoading.open(text);
+        $form.find(':submit').prop('disabled', true);
+      }, 0);
     });
   }
 
@@ -178,7 +256,6 @@ $(function () {
 
 
 function setFullpageEnabled(enabled) {
-  // fullpage.js v3+
   if (window.fullpage_api && typeof fullpage_api.setAllowScrolling === 'function') {
     fullpage_api.setAllowScrolling(enabled);
     if (typeof fullpage_api.setKeyboardScrolling === 'function') {
@@ -187,7 +264,6 @@ function setFullpageEnabled(enabled) {
     return;
   }
 
-  // fullpage.js v2 (jQuery plugin 방식)
   if (window.jQuery && $.fn && $.fn.fullpage) {
     try { $.fn.fullpage.setAllowScrolling(enabled); } catch (e) {}
     try { $.fn.fullpage.setKeyboardScrolling(enabled); } catch (e) {}
@@ -197,8 +273,6 @@ function setFullpageEnabled(enabled) {
 
 /* ==================================================
  * Menu Search Sheet + Autocomplete (전역 시트 & /menu/list.do 공용)
- * - XSS/ReDoS 방어: innerHTML·정규식 미사용, textContent + createTextNode 사용
- * - 모바일 최적화: 220ms 디바운스 + AbortController 이전 요청 취소
  * ================================================== */
 (function () {
   var STORAGE_KEY = 'hr_recent_menu_keywords';
@@ -313,9 +387,6 @@ function setFullpageEnabled(enabled) {
     sec.style.display = 'block';
   }
 
-  /**
-   * 공용 자동완성 바인더 (헤더 검색 시트 + /menu/list.do 페이지 검색창 둘 다 사용)
-   */
   function bindMenuAutocomplete(opts) {
     var input = opts.input;
     var container = opts.container;
@@ -483,7 +554,6 @@ function setFullpageEnabled(enabled) {
 
     input.addEventListener('input', trigger);
 
-    // 페이지 드롭다운 모드일 때: 포커스 시 입력값 있으면 자동완성 다시 열기
     if (wrapperEl) {
       input.addEventListener('focus', function () {
         var kw = cleanKeyword(input.value);
@@ -497,7 +567,6 @@ function setFullpageEnabled(enabled) {
       });
     }
 
-    // 키보드 ↑/↓/Enter/Escape 제어
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && wrapperEl && container.style.display !== 'none') {
         e.preventDefault();
@@ -539,7 +608,6 @@ function setFullpageEnabled(enabled) {
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    /* 1) 전역 헤더 검색 시트 + 자동완성 */
     var sheet = document.getElementById('hrSearchSheet');
     var globalInput = document.getElementById('hrGlobalSearchInput');
     var openBtns = document.querySelectorAll('.js-openMenuSearch');
@@ -606,7 +674,6 @@ function setFullpageEnabled(enabled) {
       }
     }
 
-    /* 2) /menu/list.do 본문 검색창 자동완성 */
     var pageInput = document.getElementById('menuPageSearchInput');
     if (pageInput) {
       bindMenuAutocomplete({
@@ -617,7 +684,6 @@ function setFullpageEnabled(enabled) {
       });
     }
 
-    /* 3) 모든 메뉴 검색 폼 제출 시 최근 검색어 저장 */
     var forms = document.querySelectorAll('form');
     Array.prototype.forEach.call(forms, function (form) {
       var action = form.getAttribute('action') || '';

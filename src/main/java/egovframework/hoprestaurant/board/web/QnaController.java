@@ -82,7 +82,7 @@ public class QnaController {
 
 	// 너무 빡세게 잡으면 정상 문의도 막히니 "기본 세트"만
 	private static final Pattern BADWORD_PATTERN = Pattern.compile(
-			"(카지노|도박|바카라|슬롯|토토|대출|대리|성인|야동|19금|홍보|광고|리딩방|코인방|투자방|텔레그램|telegram|카톡|오픈채팅)", Pattern.CASE_INSENSITIVE);
+			"(카지노|도박|바카라|슬롯|토토|대출|대리|성인|야동|19금|홍보|광고|리딩방|코인방|투자방|텔레그램|telegram|오픈채팅)", Pattern.CASE_INSENSITIVE);
 
 	private int countLinks(String s) {
 		if (s == null)
@@ -222,11 +222,9 @@ public class QnaController {
 		session.setAttribute("QNA_VIEW_OK_" + postId, Boolean.TRUE);
 
 		// 성공 시 이동
-		if (next != null && next.length() > 0) {
-			// 안전: 내부 경로만 허용하고 싶으면 아래처럼 간단 체크
-			if (next.startsWith("/"))
-				return "redirect:" + next;
-			// 잘못된 next면 상세로
+		if (next != null && next.startsWith("/") && !next.startsWith("//")
+		        && next.indexOf('\\') == -1 && next.indexOf('\r') == -1 && next.indexOf('\n') == -1) {
+		    return "redirect:" + next;
 		}
 
 		return "redirect:/board/qna/detail.do?postId=" + postId;
@@ -331,7 +329,7 @@ public class QnaController {
 
 		Object loginUser = session.getAttribute(SessionConst.LOGIN_USER);
 
-		String ip = request.getRemoteAddr();
+		String ip = extractClientIp(request);
 		String userId = null;
 
 		if ("member".equals(mode) && loginUser != null) {
@@ -421,7 +419,7 @@ public class QnaController {
 					String emailHash = userService.selectEmailHashByUserId(post.getWriterId());
 					if (emailHash != null && emailHash.length() > 0) {
 
-						String ipAddr = request.getRemoteAddr();
+						String ipAddr = extractClientIp(request);
 
 						Map<String, Object> p = new HashMap<String, Object>();
 						p.put("emailHash", emailHash);
@@ -447,7 +445,7 @@ public class QnaController {
 	@RequestMapping("/edit.do")
 	public String edit(@RequestParam("postId") long postId, HttpSession session, Model model) throws Exception {
 
-		BoardPostVO vo = boardService.selectPostDetail("QNA", postId, true);
+		BoardPostVO vo = boardService.selectPostDetail("QNA", postId, false);
 		if (vo == null) {
 			LayoutUtil.apply(model, LayoutPage.QNA_FORBIDDEN);
 			return "layout/subLayout";
@@ -508,7 +506,7 @@ public class QnaController {
 		if (secretYn == null || secretYn.isEmpty())
 			secretYn = "Y";
 
-		BoardPostVO old = boardService.selectPostDetail("QNA", postId, true);
+		BoardPostVO old = boardService.selectPostDetail("QNA", postId, false);
 		if (old == null) {
 			LayoutUtil.apply(model, LayoutPage.QNA_FORBIDDEN);
 			return "layout/subLayout";
@@ -526,7 +524,7 @@ public class QnaController {
 			// 비회원 글
 			if (!isAuthed(session, postId)) {
 				model.addAttribute("postId", postId);
-				model.addAttribute("next", "/board/qna/.do?postId=" + postId);
+				model.addAttribute("next", "/board/qna/edit.do?postId=" + postId);
 				LayoutUtil.apply(model, LayoutPage.QNA_PW);
 				return "layout/subLayout";
 			}
@@ -547,7 +545,7 @@ public class QnaController {
 	@RequestMapping("/delete.do")
 	public String delete(@RequestParam("postId") long postId, HttpSession session, Model model) throws Exception {
 
-		BoardPostVO old = boardService.selectPostDetail("QNA", postId, true);
+		BoardPostVO old = boardService.selectPostDetail("QNA", postId, false);
 		if (old == null) {
 			LayoutUtil.apply(model, LayoutPage.QNA_FORBIDDEN);
 			return "layout/subLayout";
@@ -587,5 +585,13 @@ public class QnaController {
 		model.addAttribute("next", next);
 		LayoutUtil.apply(model, LayoutPage.QNA_PW);
 		return "layout/subLayout";
+	}
+	
+	private String extractClientIp(HttpServletRequest request) {
+	    String cfIp = request.getHeader("CF-Connecting-IP");
+	    if (cfIp != null && !cfIp.trim().isEmpty()) return cfIp.trim();
+	    String xff = request.getHeader("X-Forwarded-For");
+	    if (xff != null && !xff.trim().isEmpty()) return xff.split(",")[0].trim();
+	    return request.getRemoteAddr();
 	}
 }

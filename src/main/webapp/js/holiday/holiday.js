@@ -78,15 +78,14 @@
     });
   }
 
-  function showTooltipForCell($cell){
+function showTooltipForCell($cell){
     var msg = buildMessage($cell);
     if(!msg) return;
 
     var $tip = ensureTooltip();
-    $tip.html(
-      '<div class="hr-tooltip__ymd">' + msg.ymd + '</div>' +
-      '<div class="hr-tooltip__txt">' + msg.text + '</div>'
-    );
+    $tip.empty()
+      .append($('<div class="hr-tooltip__ymd"></div>').text(msg.ymd))
+      .append($('<div class="hr-tooltip__txt"></div>').text(msg.text));
 
     var rect = $cell[0].getBoundingClientRect();
     positionTooltip($tip, rect);

@@ -52,7 +52,7 @@
             <span class="post-meta__item">
               <span class="dot"></span>
               <b>작성일</b>
-              <fmt:formatDate value="${vo.createdAt}" pattern="yyyy-MM-dd HH:mm"/>
+              <fmt:formatDate value="${vo.createdAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul"/>
             </span>
 
             <span class="post-meta__item">

@@ -43,7 +43,7 @@
                     <img class="hr-popup__img"
                          src="<c:url value='${p.imgViewUrl}'/>"
                          alt="<c:out value='${p.title}'/>" />
-                    <span class="hr-popup__linkHint">자세히 보기 →</span>
+                    <!-- <span class="hr-popup__linkHint">자세히 보기 →</span> -->
                   </a>
                 </c:when>
 

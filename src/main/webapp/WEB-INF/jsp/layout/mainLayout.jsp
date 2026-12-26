@@ -6,10 +6,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="ctx" content="${pageContext.request.contextPath}" />
+<meta name="_csrf" content="<c:out value='${sessionScope.CSRF_TOKEN}'/>" />
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport"
-	content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <c:set var="brandTitle" value="후랭크치킨" />
 <c:set var="rawTitle" value="${pageTitle}" />
@@ -44,7 +44,7 @@
 <meta name="description" content="<c:out value='${metaDesc}'/>" />
 <link rel="canonical" href="https://hurank.kr/main.do" />
 
-<!-- Open Graph (카카오톡/SNS 공유 미리보기) -->
+<!-- Open Graph -->
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="후랭크치킨" />
@@ -81,13 +81,13 @@
   ]
 }
 </script>
-
+<link rel="icon" type="image/svg+xml" href="<c:url value='/favicon.svg'><c:param name='v' value='20261226_4'/></c:url>">
 <link rel="icon" href="<c:url value='/favicon.ico'/>" type="image/x-icon">
 <link rel="apple-touch-icon" href="<c:url value='/apple-touch-icon.png'/>">
 <link rel="icon" type="image/png" sizes="32x32" href="<c:url value='/favicon-32.png'/>">
 <link rel="icon" type="image/png" sizes="16x16" href="<c:url value='/favicon-16.png'/>">
 
-<c:set var="assetVer" value="20261225_11" />
+<c:set var="assetVer" value="20261226_3" />
 
 <link rel="stylesheet" href="<c:url value='/css/main/jquery.fullpage.css'/>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">

@@ -11,11 +11,21 @@ import egovframework.hoprestaurant.vo.UserVO;
 public interface UserMapper {
 	int insertUser(UserVO vo);
 
+	int insertSocialUser(UserVO vo);
+
 	String selectUseYnByUserId(String userId);
 
 	void reactivateUser(UserVO vo);
 
+	int reactivateSocialUser(UserVO vo);
+
+	UserVO selectByUserId(String userId);
+
+	UserVO selectByOAuth(@Param("oauthProvider") String oauthProvider, @Param("oauthId") String oauthId);
+
 	UserVO selectByEmailHash(String emailHash);
+
+	int countActiveByEmailHash(String emailHash);
 
 	// 인증 링크 클릭 처리
 	int verifyEmailByTokenHash(String tokenHash);

@@ -23,6 +23,11 @@ import org.springframework.web.multipart.MultipartFile;
 import egovframework.hoprestaurant.board.service.BoardService;
 import egovframework.hoprestaurant.vo.BoardFileVO;
 
+import java.io.InputStream;
+import javax.servlet.http.HttpSession;
+import egovframework.hoprestaurant.common.constant.SessionConst;
+import egovframework.hoprestaurant.vo.UserVO;
+
 @Controller
 @RequestMapping("/board/file")
 public class BoardFileController {
@@ -36,10 +41,21 @@ public class BoardFileController {
 	@RequestMapping(value = "/uploadImage.do", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> uploadImage(@RequestParam("image") MultipartFile image,
-			@RequestParam(value = "boardType", required = false) String boardType, HttpServletRequest request)
-			throws Exception {
+			@RequestParam(value = "boardType", required = false) String boardType,
+			HttpServletRequest request,
+			HttpServletResponse response) throws Exception {
 
 		Map<String, Object> res = new HashMap<String, Object>();
+
+		// 1) 관리자 권한 필수
+		HttpSession session = request.getSession(false);
+		Object obj = (session == null) ? null : session.getAttribute(SessionConst.LOGIN_USER);
+		if (!(obj instanceof UserVO) || !"ADMIN".equals(((UserVO) obj).getRole())) {
+			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+			res.put("ok", false);
+			res.put("msg", "관리자 권한이 필요합니다.");
+			return res;
+		}
 
 		if (image == null || image.isEmpty()) {
 			res.put("ok", false);
@@ -47,15 +63,34 @@ public class BoardFileController {
 			return res;
 		}
 
-		String ct = image.getContentType();
-		if (ct == null || !ct.startsWith("image/")) {
+		// 2) 용량 제한 (5MB)
+		if (image.getSize() > 5L * 1024L * 1024L) {
 			res.put("ok", false);
-			res.put("msg", "이미지 파일만 업로드 가능합니다.");
+			res.put("msg", "이미지는 5MB 이하만 업로드 가능합니다.");
 			return res;
 		}
 
-		if (boardType == null || boardType.trim().isEmpty())
+		// 3) 확장자 화이트리스트 + 매직바이트 검증
+		String original = image.getOriginalFilename();
+		String ext = "";
+		if (original != null && original.lastIndexOf('.') > -1) {
+			ext = original.substring(original.lastIndexOf('.') + 1).toLowerCase();
+		}
+		if (!("jpg".equals(ext) || "jpeg".equals(ext) || "png".equals(ext)
+				|| "webp".equals(ext) || "gif".equals(ext))) {
+			res.put("ok", false);
+			res.put("msg", "jpg, jpeg, png, webp, gif 이미지만 업로드 가능합니다.");
+			return res;
+		}
+		if (!isValidImageSignature(image, ext)) {
+			res.put("ok", false);
+			res.put("msg", "정상적인 이미지 파일이 아닙니다.");
+			return res;
+		}
+
+		if (boardType == null || boardType.trim().isEmpty()) {
 			boardType = "common";
+		}
 		boardType = boardType.replaceAll("[^a-zA-Z0-9_-]", "");
 
 		if (boardUploadPath == null || boardUploadPath.trim().isEmpty()) {
@@ -68,32 +103,47 @@ public class BoardFileController {
 		String mm = new SimpleDateFormat("MM").format(new Date());
 
 		File dir = new File(boardUploadPath, boardType + File.separator + yyyy + File.separator + mm);
-		if (!dir.exists())
+		if (!dir.exists()) {
 			dir.mkdirs();
-
-		String original = image.getOriginalFilename();
-		String ext = "png";
-		if (original != null && original.lastIndexOf('.') > -1) {
-			ext = original.substring(original.lastIndexOf('.') + 1).toLowerCase();
-		}
-		if (!(ext.equals("jpg") || ext.equals("jpeg") || ext.equals("png") || ext.equals("webp")
-				|| ext.equals("gif"))) {
-			ext = "png";
 		}
 
 		String savedName = UUID.randomUUID().toString().replace("-", "") + "." + ext;
 		File savedFile = new File(dir, savedName);
 		image.transferTo(savedFile);
 
-		String url = request.getContextPath() + "/board/file/viewImage.do" + "?boardType=" + boardType + "&yyyy=" + yyyy
-				+ "&mm=" + mm + "&name=" + savedName;
-
-		System.out.println("[uploadImage] boardUploadPath=" + boardUploadPath);
-		System.out.println("[uploadImage] saveFile=" + savedFile.getAbsolutePath());
+		String url = request.getContextPath() + "/board/file/viewImage.do"
+				+ "?boardType=" + boardType + "&yyyy=" + yyyy + "&mm=" + mm + "&name=" + savedName;
 
 		res.put("ok", true);
 		res.put("url", url);
 		return res;
+	}
+
+	private boolean isValidImageSignature(MultipartFile file, String ext) {
+		try (InputStream is = file.getInputStream()) {
+			byte[] h = new byte[12];
+			int read = is.read(h);
+			if (read < 6) return false;
+
+			if ("jpg".equals(ext) || "jpeg".equals(ext)) {
+				return (h[0] & 0xFF) == 0xFF && (h[1] & 0xFF) == 0xD8 && (h[2] & 0xFF) == 0xFF;
+			}
+			if ("png".equals(ext)) {
+				return (h[0] & 0xFF) == 0x89 && h[1] == 0x50 && h[2] == 0x4E && h[3] == 0x47;
+			}
+			if ("gif".equals(ext)) {
+				return h[0] == 'G' && h[1] == 'I' && h[2] == 'F' && h[3] == '8'
+						&& (h[4] == '7' || h[4] == '9') && h[5] == 'a';
+			}
+			if ("webp".equals(ext)) {
+				return read >= 12
+						&& h[0] == 'R' && h[1] == 'I' && h[2] == 'F' && h[3] == 'F'
+						&& h[8] == 'W' && h[9] == 'E' && h[10] == 'B' && h[11] == 'P';
+			}
+			return false;
+		} catch (Exception e) {
+			return false;
+		}
 	}
 
 	@RequestMapping("/viewImage.do")

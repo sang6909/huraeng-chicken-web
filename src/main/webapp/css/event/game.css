@@ -1,0 +1,576 @@
+.hr-gameWrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 12px 36px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.hr-savedToast {
+  margin-bottom: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff6a2b, #ffb703);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13.5px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(255, 106, 43, 0.28);
+}
+
+/* 튀김기 본체 프레임 */
+.hr-gameStageCard {
+  background: linear-gradient(180deg, #fff9f0 0%, #fff2df 100%);
+  border: 1.5px solid rgba(255, 106, 43, 0.25);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 14px 32px rgba(74, 38, 12, 0.12);
+}
+
+/* 튀김기 수조 뷰포트 (스테인리스 테두리 느낌) */
+.hr-stageViewport {
+  position: relative;
+  height: clamp(385px, calc(100svh - 205px), 475px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #23140b;
+  border: 3px solid #4a372a;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 226, 173, 0.18),
+    inset 0 10px 24px rgba(0, 0, 0, 0.45);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.hr-fryCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 오답 시 뷰포트 흔들림 보조 */
+.hr-stageViewport.is-shake {
+  animation: hrStageShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes hrStageShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18%      { transform: translate3d(-7px, 2px, 0); }
+  38%      { transform: translate3d(7px, -2px, 0); }
+  58%      { transform: translate3d(-5px, 1px, 0); }
+  78%      { transform: translate3d(4px, -1px, 0); }
+}
+
+/* 1줄 반투명 HUD (blur 미사용) */
+.hr-hudBar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(18, 14, 10, 0.58);
+  border: 1px solid rgba(255, 224, 150, 0.16);
+  color: #fff;
+  pointer-events: none;
+}
+
+.hr-hudItem {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.hr-hudLabel {
+  font-size: 11px;
+  color: rgba(255, 232, 195, 0.8);
+  font-weight: 700;
+}
+
+.hr-hudVal {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-hudItem--time.is-danger .hr-hudVal {
+  color: #ff6b6b;
+}
+
+.hr-hudLives {
+  font-size: 13px;
+  letter-spacing: -1px;
+}
+
+/* 우상단 배수 배지 */
+.hr-multBadge {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 5;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(18, 14, 10, 0.58);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  color: #ffd166;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* 중앙 상단 랜덤 버프 배너 (발동 시에만 표시) */
+.hr-buffBanner {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 5;
+  max-width: calc(100% - 130px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff6a2b, #f59e0b);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.18s ease;
+}
+
+.hr-buffBanner.is-on {
+  opacity: 1;
+}
+
+/* 스테이지 클리어 2.2초 카운트다운 */
+.hr-clearOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(18, 12, 8, 0.62);
+  color: #fff;
+  text-align: center;
+  padding: 16px;
+}
+
+.hr-clearOverlay.is-hidden {
+  display: none;
+}
+
+.hr-clearMain {
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #ffd166;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.hr-clearNext {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #fff3dc;
+}
+
+/* 시작 / 결과 오버레이 (반투명 → 뒤쪽 튀김기 기름·물결이 살아 움직이게) */
+.hr-stageOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 54px 14px 14px;
+  background: rgba(20, 12, 6, 0.46);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.hr-stageOverlay.is-hidden {
+  display: none;
+}
+
+.hr-overlayCard {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(255, 250, 242, 0.93);
+  border: 1.5px solid rgba(255, 183, 3, 0.45);
+  border-radius: 18px;
+  padding: 16px 16px 15px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: #2b180b;
+  box-sizing: border-box;
+}
+
+.hr-overlayCard--over {
+  gap: 7px;
+  padding: 14px 16px;
+}
+
+.hr-overlayBadge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 106, 43, 0.14);
+  color: #d9480f;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.hr-overlayTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.hr-overlaySub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5c402c;
+}
+
+.hr-helpToggle {
+  width: 100%;
+  background: #fff;
+  border: 1px solid rgba(255, 106, 43, 0.22);
+  border-radius: 11px;
+  padding: 7px 10px;
+  font-size: 12px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.hr-helpToggle summary {
+  font-weight: 800;
+  color: #d9480f;
+  cursor: pointer;
+  list-style-position: inside;
+  text-align: center;
+}
+
+.hr-howToBox {
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #4a3323;
+  line-height: 1.4;
+}
+
+.hr-startCta {
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ff6a2b, #ffb703);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(255, 106, 43, 0.3);
+}
+
+.hr-overlayScore {
+  font-size: 32px;
+  font-weight: 900;
+  color: #d9480f;
+  line-height: 1.1;
+}
+
+.hr-overlayMeta {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #5c402c;
+}
+
+.hr-overlayRank {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 900;
+  color: #2b180b;
+}
+
+/* 비회원 결과 모달 가입 유도 */
+.hr-guestSaveBox {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.hr-guestSaveBox.is-hidden,
+.hr-memberSaveBox.is-hidden,
+.hr-myBestPill.is-hidden {
+  display: none;
+}
+
+.hr-guestNotice {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #d9480f;
+}
+
+.hr-socialCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 900;
+  box-sizing: border-box;
+}
+
+.hr-socialCta--kakao {
+  background: #fee500;
+  color: #191919;
+}
+
+.hr-socialCta--naver {
+  background: #03c75a;
+  color: #fff;
+}
+
+.hr-socialCta__n {
+  font-weight: 900;
+}
+
+.hr-guestSubLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #6b4e38;
+}
+
+.hr-guestSubLinks a {
+  color: #4a3323;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.hr-memberSaveMsg {
+  margin: 2px 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1f7a45;
+}
+
+.hr-retrySubBtn {
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(43, 24, 11, 0.18);
+  background: #fff;
+  color: #2b180b;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 하단 엄지 전용 보조 버튼 */
+.hr-actionRow {
+  margin-top: 10px;
+}
+
+.hr-hitBtn {
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ff6a2b, #ffb703);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 8px 18px rgba(255, 106, 43, 0.25);
+}
+
+.hr-hitBtn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.hr-hitBtn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* 공식 TOP 20 리더보드 */
+.hr-rankCard {
+  margin-top: 16px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.hr-rankCard__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.hr-rankCard__head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.hr-rankCard__sub {
+  font-size: 12px;
+  color: #777;
+  font-weight: 600;
+}
+
+.hr-myBestPill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff3e6;
+  color: #d9480f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hr-rankTableWrap {
+  overflow-x: auto;
+}
+
+.hr-rankTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hr-rankTable th,
+.hr-rankTable td {
+  padding: 9px 6px;
+  text-align: center;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.hr-rankTable th {
+  font-size: 12px;
+  color: #666;
+  font-weight: 800;
+  background: #fafafa;
+}
+
+.hr-rankNick {
+  text-align: center;
+  font-weight: 800;
+}
+
+.hr-rankScore {
+  font-weight: 900;
+  color: #d9480f;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-rankDate {
+  font-size: 11.5px;
+  color: #888;
+}
+
+.hr-rankEmpty {
+  padding: 24px 8px !important;
+  color: #888;
+}
+
+.hr-rankBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 900;
+  font-size: 12px;
+  background: #f2f2f2;
+  color: #444;
+}
+
+.hr-rankBadge.is-gold { background: #ffd166; color: #5c3b00; }
+.hr-rankBadge.is-silver { background: #e2e8f0; color: #334155; }
+.hr-rankBadge.is-bronze { background: #f4c29f; color: #5c2b0e; }
+
+.hr-gameNote {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: #888;
+  line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .hr-gameWrap {
+    padding: 8px 10px 28px;
+  }
+  .hr-stageViewport {
+    height: clamp(355px, calc(100svh - 190px), 425px);
+  }
+  .hr-hudVal {
+    font-size: 13.5px;
+  }
+}
+.hr-guestAutoMsg {
+  margin: 0 0 2px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #edf9f0;
+  color: #1f7a45;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.hr-guestAutoMsg:empty {
+  display: none;
+}
+
+.hr-memberTag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff1e0;
+  border: 1px solid rgba(255, 106, 43, 0.3);
+  color: #d9480f;
+  font-size: 10.5px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
